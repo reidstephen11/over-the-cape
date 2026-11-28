@@ -39,7 +39,7 @@ import type { SurprisePlan } from './world/surprisePlan';
 import { StuckVehicle, type StuckVehicleDef } from './stuckVehicle';
 import { ChurnMap } from './world/churn';
 import { WashoutWear } from './world/washoutWear';
-import { lipHull } from './world/washoutShape';
+import { floorMesh, holeDepth, lipHull, scourDepth, washoutLocal } from './world/washoutShape';
 import { poseBehind, Trailer, type TrailerEvent } from './trailer';
 import { DRUM, canCouple, trailers, trailerTuning, type TrailerTuning } from '../data/trailers';
 import { CargoDrum } from './cargoDrum';
@@ -156,6 +156,16 @@ export class Simulation {
   readonly washouts: WashoutWear;
   /** The washouts' lip colliders, by "gully,box". */
   private readonly washoutColliders = new Map<string, RAPIER.Collider[]>();
+  /** The dug washouts' floor colliders, by gully. */
+  private readonly floorColliders = new Map<number, RAPIER.Collider>();
+  /**
+   * Bumped when the ground itself is cut (a washout's floor, the first time a hole is dug in
+   * it), with the area of 1 m samples changed, so the drawing can remake that patch.
+   */
+  groundVersion = 0;
+  groundChanged: { ix0: number; iz0: number; ix1: number; iz1: number } | null = null;
+  /** Ground samples cut deeper than the terrain's own, by index (m); the terrain is left as it is. */
+  readonly groundCuts = new Map<number, number>();
   /** Trailers, hitched or standing on their jockey wheels, by id. */
   readonly trailers = new Map<string, Trailer>();
   readonly looseDrums = new Map<string, CargoDrum>();
@@ -714,6 +724,63 @@ export class Simulation {
     this.washoutColliders.set(key, made);
   }
 
+  /**
+   * The first hole dug in a washout (v2.45): cut the ground under its gap deeper so a hole has
+   * room, and lay the ground as it was over the gap as a shape of its own, dug at the lips'
+   * feet. Until then the washout is exactly the ground it always was.
+   */
+  private cutWashoutFloor(gi: number): void {
+    const g = this.world.features.gullies[gi];
+    const terrain = this.world.terrain;
+    // Samples across the trench's full-depth floor, short of the lips' ends, so no lowered
+    // triangle reaches out from under the lips or past their ends.
+    const reach = Math.max(...g.segments.map((s) => Math.max(Math.abs(s.a0), Math.abs(s.a1)))) - 1.45;
+    const across = g.def.gap / 2 + 0.65;
+    const extra = scourDepth(g.def.depth) + 0.05;
+    const r = Math.ceil(reach + across) + 1;
+    const ix0 = Math.max(0, Math.floor(g.def.x + terrain.halfX - r));
+    const iz0 = Math.max(0, Math.floor(g.def.z + terrain.halfZ - r));
+    const ix1 = Math.min(terrain.resX - 1, Math.ceil(g.def.x + terrain.halfX + r));
+    const iz1 = Math.min(terrain.resZ - 1, Math.ceil(g.def.z + terrain.halfZ + r));
+    for (let iz = iz0; iz <= iz1; iz++)
+      for (let ix = ix0; ix <= ix1; ix++) {
+        const [along, lat] = washoutLocal(g, ix - terrain.halfX, iz - terrain.halfZ);
+        const i = iz * terrain.resX + ix;
+        if (Math.abs(along) <= reach && Math.abs(lat) <= across)
+          this.groundCuts.set(i, (this.groundCuts.get(i) ?? 0) + extra);
+      }
+    this.washouts.terrainHandle = this.physics.replaceTerrain(terrain, this.groundCuts).handle;
+    this.groundChanged = { ix0, iz0, ix1, iz1 };
+    this.groundVersion++;
+    this.buildFloor(gi);
+  }
+
+  /** (Re)make a dug washout's floor. */
+  private buildFloor(gi: number): void {
+    const old = this.floorColliders.get(gi);
+    if (old) {
+      this.washouts.unregister(old.handle);
+      this.physics.world.removeCollider(old, true);
+    }
+    const g = this.world.features.gullies[gi];
+    const w = this.washouts;
+    const terrain = this.world.terrain;
+    const mesh = floorMesh(
+      g,
+      terrain.halfX,
+      terrain.halfZ,
+      (ix, iz) => terrain.solidSample(ix, iz),
+      (along, lat) => {
+        const k = g.segments.findIndex((s) => along >= s.a0 && along < s.a1);
+        return k < 0 ? 0 : holeDepth(g, lat, [w.shapeScour(gi, k, 0), w.shapeScour(gi, k, 1)]);
+      },
+    );
+    w.floors[gi] = mesh;
+    const c = this.physics.addStaticMesh(mesh.points, mesh.indices, SurfaceId.Dirt);
+    w.register(c.handle, { gully: gi, side: 'floor', segs: g.segments.map((_, k) => k) });
+    this.floorColliders.set(gi, c);
+  }
+
   toolsOf(id: string): VehicleTools {
     const t = this.tools.get(id);
     if (!t) throw new Error(`No vehicle ${id}`);
@@ -816,6 +883,10 @@ export class Simulation {
     const remake = new Set<string>();
     for (const [gi, k] of this.washouts.takeDirty())
       remake.add(`${gi},${this.world.features.gullies[gi].segments[k].box}`);
+    const floors = new Set(this.washouts.takeFloorDirty().map(([gi]) => gi));
+    for (const gi of floors)
+      if (this.washouts.floors[gi]) this.buildFloor(gi);
+      else if (this.washouts.dug(gi)) this.cutWashoutFloor(gi);
     for (const key of remake) {
       const [gi, box] = key.split(',').map(Number);
       this.buildWashout(gi, box);

@@ -1,16 +1,18 @@
 import type { GullyInfo, GullySegment } from './features';
 
 /**
- * The shape of a washout's lips as they wear (v2.42). Each lip starts as the box it has always
- * been; cars driving its edge round it off into a slope, and wheels spinning at it cut it
- * back square. The rounded outline is shared by the colliders and the drawing, so the wheels
- * feel the shape you see.
+ * The shape of a washout's lips and floor as they wear (v2.42, the hole v2.45). Each lip
+ * starts as the box it has always been; cars driving its edge round it off into a slope, and
+ * wheels spinning at it cut it back square and dig a hole in the floor at its foot. The
+ * shapes are shared by the colliders and the drawing, so the wheels feel what you see.
  */
 
 /** A fully rounded edge is cut back this far from the gap (m)... */
 export const ROUND_RUN = 0.9;
 /** ...and down this share of the washout's depth. */
 export const ROUND_DROP = 0.75;
+/** A hole at the foot of a lip is its full depth this far out from the wall (m), fading to nothing mid-gap. */
+export const SCOUR_FULL = 0.4;
 /** Facets in a rounded edge. */
 const ROUND_FACETS = 5;
 
@@ -148,4 +150,90 @@ export function lipHull(g: GullyInfo, seg: GullySegment, side: 0 | 1, round: num
 /** Height of the step a wheel at the foot of a lip must climb (m), for tests and notes. */
 export function stepHeight(depth: number, round: number): number {
   return depth * (1 - ROUND_DROP * round);
+}
+
+/** Deepest hole that can be dug at the foot of a lip (m). */
+export function scourDepth(depth: number): number {
+  return Math.min(depth * 0.5, 0.3);
+}
+
+/**
+ * How far the floor at `lat` across a washout is dug down by holes at the foot of its lips
+ * (`scour` 0..1 each side): the full depth near the wall, fading to nothing mid-gap.
+ */
+export function holeDepth(g: GullyInfo, lat: number, scour: [number, number]): number {
+  const half = g.def.gap / 2;
+  if (Math.abs(lat) > half) return 0;
+  const side = lat < 0 ? 0 : 1;
+  const full = Math.min(SCOUR_FULL, half * 0.6);
+  const out = half - Math.abs(lat);
+  return scourDepth(g.def.depth) * scour[side] * Math.min(1, Math.max(0, (half - out) / (half - full)));
+}
+
+/** Each 1 m cell of the ground under a washout's floor is split this many ways along each side. */
+export const FLOOR_SUB = 4;
+
+/**
+ * The floor of a washout's gap as triangles: the ground's own 1 m cells under it (`sample`
+ * gives the ground's height at a sample, as it was), each split FLOOR_SUB ways in the same
+ * plane, and dug down by `dig` (m at a point along and across the washout). Undug, it is
+ * exactly the ground that was there.
+ */
+export function floorMesh(
+  g: GullyInfo,
+  halfX: number,
+  halfZ: number,
+  sample: (ix: number, iz: number) => number,
+  dig: (along: number, lat: number) => number,
+): { points: Float32Array; indices: Uint32Array } {
+  const half = g.def.gap / 2;
+  const reach = Math.max(...g.segments.map((s) => Math.max(Math.abs(s.a0), Math.abs(s.a1))));
+  const r = Math.ceil(reach + half) + 2;
+  const points: number[] = [];
+  const indices: number[] = [];
+  const n = FLOOR_SUB;
+  for (let iz = Math.floor(g.def.z + halfZ - r); iz <= Math.ceil(g.def.z + halfZ + r); iz++)
+    for (let ix = Math.floor(g.def.x + halfX - r); ix <= Math.ceil(g.def.x + halfX + r); ix++) {
+      // Cells any part of which lies in the gap, between the lips' ends.
+      let near = false;
+      for (const [cx, cz] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [0.5, 0.5],
+      ]) {
+        const [along, lat] = washoutLocal(g, ix + cx - halfX, iz + cz - halfZ);
+        if (Math.abs(along) <= reach && Math.abs(lat) <= half + 0.75) near = true;
+      }
+      if (!near) continue;
+      const h00 = sample(ix, iz);
+      const h10 = sample(ix + 1, iz);
+      const h01 = sample(ix, iz + 1);
+      const h11 = sample(ix + 1, iz + 1);
+      // The ground's own split: tx + tz <= 1 on the h00 side.
+      const height = (tx: number, tz: number) =>
+        tx + tz <= 1
+          ? h00 + tx * (h10 - h00) + tz * (h01 - h00)
+          : h11 + (1 - tx) * (h01 - h11) + (1 - tz) * (h10 - h11);
+      const first = points.length / 3;
+      for (let j = 0; j <= n; j++)
+        for (let i = 0; i <= n; i++) {
+          const x = ix + i / n - halfX;
+          const z = iz + j / n - halfZ;
+          const [along, lat] = washoutLocal(g, x, z);
+          points.push(x, height(i / n, j / n) - dig(along, lat), z);
+        }
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          const a = first + j * (n + 1) + i;
+          const b = a + 1;
+          const c = a + n + 1;
+          const d = c + 1;
+          // Split each small square the same way as the cell (a diagonal from b to c), so
+          // undug it lies exactly on the ground's two triangles; wound to face up.
+          indices.push(a, c, b, b, c, d);
+        }
+    }
+  return { points: new Float32Array(points), indices: new Uint32Array(indices) };
 }
