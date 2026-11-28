@@ -3229,3 +3229,18 @@ These all pass:
 - the wet CREB ridge leg, which drove out to the end with the boards;
 - `tests/renderGeometry.test.ts`, `tests/rutFeel.test.ts` and `tests/stowedBoards.test.ts`;
 - the transfer case, damage and audio tests.
+
+## v2.44: test-mode jumps for the playtest
+
+An uncoached playtest of the readable crossings (v2.41, the FJ40 on Mild) asked whether a new player could choose a line from the terrain before committing. Its findings on the crossings themselves are the next piece of work. Three findings were about test mode's jumps, which kept the test from asking its question:
+
+- **The Daintree River crossing.** The Test mode panel's **Daintree River crossing** set the car down in the river, under the current, before the engine was started. The place had no starting point of its own, so the jump used its default: 12 m south of the place's middle, facing north, which is in the water. It now has one: 40 m down the track to the water, on the dry bank about 25 m back from the water's edge, facing the crossing. Photographed from the cab and from behind: the river and the far bank are in view, and the wheels are on gravel and dry.
+- **The long drive.** It set the car down at the drive's start, before both places the run's dead tree can come down (50 to 120 m and 130 to 205 m along). So the tree fell before the bog was reached. It now starts 218 m along, past them, and 22 m short of the bog's soft ground (240 to 260 m), facing it. Photographed: on the sand, the bog ahead.
+- **A fresh truck at each jump.** Damage from one run carried into the next after a jump, so a midday run and a 4:30 pm run were not alike. Each Test mode jump now resets the truck's condition: engine, tyres, suspension, dents, dirt and flooding. The fuel is kept as it was. Only test mode's jumps do this. The debug tools' teleport and the pause menu's return to camp are unchanged.
+
+### Tests
+
+New `tests/testDropIns.test.ts` (2):
+
+- the Daintree start leaves every wheel dry, on something other than water, after two seconds settling;
+- the long drive's start is on the track, at least 5 m past the furthest place the tree can fall, and at least 10 m short of the bog's edge.

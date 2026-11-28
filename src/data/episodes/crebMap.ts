@@ -1,3 +1,4 @@
+import { sideOf } from './telegraphRoute';
 import { lastPoleTrack, sideTripFlats, sideTripPois, sideTripProps } from './crebSideTrips';
 import { crebGateCourse, crebGates } from './crebGates';
 import type { HorizonDef, MapDef, TrackDef } from '../../sim/world/mapTypes';
@@ -772,6 +773,16 @@ export const crebMap: MapDef = {
       x: 10,
       z: 2238,
       radius: 34,
+      // On the dry bank, 40 m along the track down to the water, facing the crossing (v2.44: the
+      // test-mode jump used to set the car down in the river, under the current).
+      reset: (() => {
+        const p = sideOf(daintreeCrossing, 40);
+        return {
+          x: Math.round(p.x * 10) / 10,
+          z: Math.round(p.z * 10) / 10,
+          headingDeg: Math.round(p.headingDeg),
+        };
+      })(),
       note: 'Deep in the middle; the shallow bar downstream is strewn with rocks and holes',
     },
     {

@@ -318,6 +318,17 @@ const pois: PoiDef[] = [
     x: 6,
     z: -500,
     radius: 22,
+    // 218 m along the drive: past both places the dead tree can come down (50-205 m) and 22 m
+    // short of the bog's soft ground (240-260 m), facing it (v2.44; the jump used to set the car
+    // down at the start, before the tree).
+    reset: (() => {
+      const p = sideOf(longDrive, 218);
+      return {
+        x: Math.round(p.x * 10) / 10,
+        z: Math.round(p.z * 10) / 10,
+        headingDeg: Math.round(p.headingDeg),
+      };
+    })(),
     note: 'Soft sand, whoops and a bog',
   },
   {
