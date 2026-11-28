@@ -9,6 +9,8 @@ export const boardColors: Record<BoardKind, THREE.Color> = {
   ladder: new THREE.Color('#B8BCBC'),
 };
 const hole = new THREE.Color('#1E1F1B');
+/** Where a MaxTrax-style board's two handle slots are, from its middle along its length (m). */
+export const BOARD_SLOTS = [-0.38, 0.38];
 
 /**
  * One recovery board drawn at the builder's origin: its length along z, its width along x,
@@ -22,8 +24,8 @@ export function drawBoard(b: MeshBuilder, kind: BoardKind, color = boardColors[k
     T = B.thickness;
   const bottom = -T / 2;
   if (kind === 'maxtrax') {
-    // A moulded deck with ramped ends, a raised rim down each side, rows of square teeth and
-    // three handle slots down the middle.
+    // A moulded deck with ramped ends, a raised rim down each side, rows of square teeth and a
+    // handle slot near each end (where the mounting pins go through when it is stowed).
     const deck = 0.022;
     const ramp = 0.11;
     b.push().translate(0, bottom + deck / 2, 0);
@@ -43,21 +45,20 @@ export function drawBoard(b: MeshBuilder, kind: BoardKind, color = boardColors[k
       b.pop();
     }
     const toothH = T - deck;
-    const rows = 13;
+    const rows = 15;
     for (let r = 0; r < rows; r++) {
       const z = -L / 2 + ramp + 0.03 + ((L - 2 * ramp - 0.06) * r) / (rows - 1);
+      const slot = BOARD_SLOTS.some((s) => Math.abs(z - s) < 0.07);
       for (const x of [-0.085, 0, 0.085]) {
-        // The middle column gives way to the handle slots.
-        if (x === 0 && (r === 2 || r === 6 || r === 10)) continue;
+        if (slot && Math.abs(x) < 0.1) continue;
         b.push().translate(x, bottom + deck + toothH / 2, z);
         b.box(0.034, toothH, 0.03, color.clone().multiplyScalar(0.92));
         b.pop();
       }
     }
-    for (const r of [2, 6, 10]) {
-      const z = -L / 2 + ramp + 0.03 + ((L - 2 * ramp - 0.06) * r) / (rows - 1);
+    for (const z of BOARD_SLOTS) {
       b.push().translate(0, bottom + deck + 0.001, z);
-      b.box(0.05, 0.003, 0.11, hole);
+      b.box(0.19, 0.003, 0.09, hole);
       b.pop();
     }
   } else if (kind === 'channel') {
@@ -85,19 +86,22 @@ export function drawBoard(b: MeshBuilder, kind: BoardKind, color = boardColors[k
       }
     }
   } else {
-    // A ladder: two rails and open rungs across the top.
-    const railW = 0.03;
+    // A perforated aluminium plate on a rail down each edge, with two rows of slots.
+    const plate = 0.02;
+    b.push().translate(0, T / 2 - plate / 2, 0);
+    b.box(W, plate, L, color);
+    b.pop();
     for (const side of [-1, 1]) {
-      b.push().translate(side * (W / 2 - railW / 2), 0, 0);
-      b.box(railW, T, L, color);
+      b.push().translate(side * (W / 2 - 0.0075), bottom + (T - plate) / 2, 0);
+      b.box(0.015, T - plate, L - 0.04, color.clone().multiplyScalar(0.9));
       b.pop();
     }
-    const n = 15;
-    for (let i = 0; i < n; i++) {
-      const z = -L / 2 + 0.05 + ((L - 0.1) * i) / (n - 1);
-      b.push().translate(0, T / 2 - 0.012, z);
-      b.box(W - 2 * railW, 0.022, 0.026, color.clone().multiplyScalar(0.94));
-      b.pop();
-    }
+    for (const x of [-0.05, 0.05])
+      for (let i = 0; i < 16; i++) {
+        const z = -L / 2 + 0.06 + ((L - 0.12) * i) / 15;
+        b.push().translate(x, T / 2 + 0.001, z);
+        b.box(0.048, 0.003, 0.074, hole);
+        b.pop();
+      }
   }
 }

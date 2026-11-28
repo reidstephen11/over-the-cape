@@ -56,13 +56,17 @@ export const boardKinds: Record<BoardKind, BoardDef> = {
     mass: 30,
     friction: 1.15,
   },
-  /** Aluminium sand ladders with open rungs, as on the Camel Trophy cars. */
+  /**
+   * Perforated aluminium sand ladders, as the Camel Trophy cars carried on the sides of their
+   * racks: the size of the plates drawn there (1.84 by 0.24 m), two rows of slots, a rail
+   * down each edge.
+   */
   ladder: {
     name: 'sand ladders',
-    length: 1.5,
-    width: 0.32,
-    thickness: 0.06,
-    colliderWidth: 0.4,
+    length: 1.84,
+    width: 0.24,
+    thickness: 0.045,
+    colliderWidth: 0.34,
     mass: 15,
     friction: 1.0,
   },
@@ -85,9 +89,6 @@ export const plankTuning = {
   pickupRange: 4,
   recallDistance: 150,
 };
-
-/** The 2.4 m planks still drawn on the racks until the stowed boards are drawn (#272). */
-export const rackPlank = { length: 2.4, width: 0.3 };
 
 export const jackTuning = {
   tiltDeg: 60,
