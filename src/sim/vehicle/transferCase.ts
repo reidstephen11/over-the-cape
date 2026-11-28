@@ -87,7 +87,12 @@ export function updateWindup(
   }
   let firm = 0;
   for (const w of wheels)
-    if (w.contact && w.load > 0 && (w.surface === SurfaceId.Rock || w.surface === SurfaceId.Wood)) firm++;
+    if (
+      w.contact &&
+      w.load > 0 &&
+      (w.surface === SurfaceId.Rock || w.surface === SurfaceId.Wood || w.surface === SurfaceId.Board)
+    )
+      firm++;
   const distance = Math.abs(speed) * dt;
   s.windup = Math.max(
     0,

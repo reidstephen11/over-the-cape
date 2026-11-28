@@ -3174,3 +3174,30 @@ New `tests/stowedBoards.test.ts`, 16 tests:
 - for each vehicle, nothing of its stowed boards is inside a spare wheel. This failed on five vehicles before the moves.
 
 `tests/spares.test.ts` passes, with the 40s' spare in its new place.
+
+## v2.42: recovery boards grip in the wet
+
+The full unit suite run on v2.40 failed three tests. Each was traced:
+
+- **The short 40 stuck in the CREB's ridge washout on a wet day, with the boards down** (`tests/crebLegs.test.ts`, the ridge leg). Two causes:
+  - **The leg drive undid the diff locks.** It set the locks back to its own setting every step, so the locks put in when the boards went down were taken off again. That helper and the path drive (`tests/helpers/drive.ts`, `tests/helpers/pathDrive.ts`) now keep both locked once the boards are down.
+  - **Placed boards were timber,** which loses 30% of its grip when wet. A recovery board's teeth, holes or slots grip wet or dry. The boards now have their own surface, `SurfaceId.Board`: dry grip as the timber's (1.05), wet loss 5% where timber's was 30%. The rock-and-timber checks that treat it as firm ground (transfer case wind-up, tread scrub on spinning) and the tyre sound (timber) include it.
+- **The Telegraph Track's whole-episode run stopped at the sand washout.** With the diff locks kept, the stretch from Ducie Creek to the Dulhunty through the washout now completes.
+- **The rack display test** expected one plank shown per board carried. Since v2.40 each of the two places stands for a pair. The test now checks that two boards show one place and four show both.
+
+**The climb out of a washout on the boards is a narrow thing.** With the front wheels down in a sheer 0.5 m washout, the front boards lie from the floor up over the far lip at about 50°. That is the only way a 1.15 m board fits there.
+
+- On the CREB's washout, dry, the scripted car got out at timber's grip (1.05). It stayed stuck at 1.0, 1.1, 1.15, 1.2, 1.25, 1.3 and 1.35, so more grip did not help.
+- So the boards' dry grip is kept at 1.05, and only the wet loss changed.
+- In real life the wall would be dug back first. The eroding edges being built in another session will round the edges with use.
+
+**The tool menu's short wedge label** read "Planks". It now reads "Boards".
+
+### Tests
+
+These all pass:
+
+- `tests/tools.test.ts`, the washout tests;
+- the wet CREB ridge leg, which drove out to the end with the boards;
+- `tests/renderGeometry.test.ts`, `tests/rutFeel.test.ts` and `tests/stowedBoards.test.ts`;
+- the transfer case, damage and audio tests.
