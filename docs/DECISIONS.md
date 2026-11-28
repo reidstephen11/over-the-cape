@@ -3130,7 +3130,7 @@ The second ticket of [#270](https://github.com/reidstephen11/over-the-cape/issue
 | ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------- |
 | 80 Series              | unchanged: its own two pairs on the rack                                          | rack slats                                                        | its clamp bars and bolts               |
 | FJ40 and code-built 40 | x −0.46 and −0.09; front ends 3 cm inside the rack's front rail (z −0.50 to 0.65) | rails across the slats at z −0.23 and 0.57                        | pins                                   |
-| 40 ute                 | x −0.72 and −0.36; middle of the tray                                             | tray floor                                                        | pins on floor plates                   |
+| 40 ute                 | x −0.6, one pile of four on the left of the tray, middle of its length            | tray floor                                                        | pins on floor plates, through all four |
 | Camel Trophy           | one pair each side, standing on edge outside the rack's side rails, faces outward | the rack side, its two clamps moved 30 mm out to hold both plates | clamps                                 |
 | Range Rover            | x −0.52 and −0.16; z 0.20 to 1.35                                                 | rails across the slats, ending at z 1.2                           | pins                                   |
 | Perentie               | x ±0.36 on the tilt's frame rack                                                  | rails across its two bars                                         | straps                                 |
@@ -3152,3 +3152,25 @@ Every pair lies flat with its teeth, plates or rungs up. The inner pairs are 0.3
 - **New test.** `tests/stowedBoards.test.ts` now checks every vehicle: no vertex of a stowed board, rail, pin or strap is inside a spare wheel. It failed on these five before the moves. `tests/spares.test.ts` passes, with the 40s' spare in its new place.
 
 **Not done.** The boards on the vehicle still go and come back a pair at a time: carrying three boards shows both pairs.
+
+**The second look.** A reviewer was given only the 31 render sheets: the standard studio set and close-ups of the stowed boards for all 15 vehicles. It found nothing wrong with the boards, pins, rails or straps themselves. Its findings, each checked:
+
+- **40 ute: a rope from the tarped load ended inside the inner pair** (real, made by this update, fixed). The load's ropes are tied to a hook on the deck at x −0.235, and the inner pair, moved 4 cm in to fit the wider boards, covered it. The tray (0.9 m half-width) has no room for two pairs side by side clear of the hook, so all four boards now lie in one pile on the left, as on the Xtracab. Rendered again: the ropes reach the deck.
+- **The 40s' roof spare may rest on the boards** (checked, no). From the side, level with the boards, there is a clear gap between their rear ends and the spare's jerry can and tyre.
+- **Seen elsewhere, not made by this update**, so left for a follow-up:
+  - the roof spare overlaps the rack's rear right corner on the MQ Patrol, 60 Series and Range Rover;
+  - the Unimog's rack feet stand on the canvas tilt, its side spare lies partly against the canvas, and a step frame passes in front of a box;
+  - the Troop Carrier's roof spare straps are square loops wider than the tyre;
+  - the LC79's spare clamp bar has no post at either end;
+  - the Perentie's rack has a lengthwise bar on the left only.
+
+  None of those parts moved.
+
+### Tests
+
+New `tests/stowedBoards.test.ts`, 16 tests:
+
+- the board kind each vehicle carries;
+- for each vehicle, nothing of its stowed boards is inside a spare wheel. This failed on five vehicles before the moves.
+
+`tests/spares.test.ts` passes, with the 40s' spare in its new place.

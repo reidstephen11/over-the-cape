@@ -869,12 +869,15 @@ export function buildUte40Wheel(tuning: VehicleTuning): THREE.BufferGeometry {
   return buildVehicleWheel(tuning, C.rim);
 }
 
-/** Index 0 or 1 of the two stacked pairs of recovery boards lying on the tray floor (v2.41; planks before). */
+/** Index 0 or 1 of the two pairs of recovery boards, one on the other on the tray floor (v2.41; planks before). */
 export function buildUte40Plank(index: number): THREE.BufferGeometry {
+  // All four in one pile on the left of the tray: side by side, the inner pair covered the
+  // hook the load's ropes are tied to (x -0.235).
   return buildStowedPair('maxtrax', {
-    x: index === 0 ? -0.72 : -0.36,
+    x: -0.6,
     y: DECK,
     z: (TRAY_FRONT + TRAY_BACK) / 2,
     zone: Z.Rear,
+    below: index * 2,
   });
 }
