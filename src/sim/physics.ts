@@ -166,6 +166,17 @@ export class Physics {
     return c;
   }
 
+  /** A convex hull of world-space points (a washout's worn lip or floor). */
+  addStaticHull(points: Float32Array, surface: SurfaceId, friction = 0.9): RAPIER.Collider {
+    const c = this.world.createCollider(
+      this.R.ColliderDesc.convexHull(points)!
+        .setFriction(friction)
+        .setCollisionGroups(groups(Groups.STATIC, 0xffff)),
+    );
+    this.colliderSurface.set(c.handle, surface);
+    return c;
+  }
+
   surfaceOfCollider(c: RAPIER.Collider | null, x: number, z: number): SurfaceId {
     if (!c) return this.ground.surfaceAt(x, z);
     if (this.terrainCollider && c.handle === this.terrainCollider.handle) return this.ground.surfaceAt(x, z);

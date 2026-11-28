@@ -39,6 +39,8 @@ export interface GameHook {
     programs: number;
   };
   heightAt(x: number, z: number): number;
+  /** Round every washout's lips on one side (0 or 1, or both when absent): 0 square .. 1 (v2.42). */
+  wearWashouts(round: number, side?: 0 | 1): void;
   teleport(x: number, z: number, headingDeg: number): void;
   teleportPoi(id: string): void;
   /** Override driver input. Pass null to give control back to the devices. */
@@ -273,6 +275,14 @@ export function installHook(game: Game): void {
       preset: g.chase.preset,
     }),
     cameraPreset: (preset) => g.chase.selectPreset(preset),
+    wearWashouts: (round, side) => {
+      const w = g.sim.washouts;
+      w.gullies.forEach((gully, gi) =>
+        gully.segments.forEach((_, k) => {
+          for (const s of [0, 1] as const) if (side === undefined || side === s) w.set(gi, k, s, round);
+        }),
+      );
+    },
     stats: () => ({
       fps: g.overlay?.fps ?? 0,
       frameMs: g.overlay?.frameMs ?? 0,

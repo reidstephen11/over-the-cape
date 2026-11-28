@@ -55,6 +55,7 @@ import { Finds } from '../sim/finds';
 import { FindMarkers } from '../render/finds';
 import { StuckVehicleView } from '../render/stuckVehicleView';
 import { RutsView } from '../render/ruts';
+import { WashoutView } from '../render/washouts';
 import { WheelMarksView } from '../render/wheelMarks';
 import { wheelMarkSpots } from '../sim/world/wheelMarks';
 import type { TrailerTuning } from '../data/trailers';
@@ -223,6 +224,7 @@ export class Game {
   private readonly trafficCars: TrafficCars;
   private churnNoted = false;
   private readonly ruts: RutsView;
+  private readonly washouts: WashoutView;
   /** Stranded drivers winched out so far this run. */
   private strandedFreed = new Set<string>();
   /** The supply run's drums are delivered (shown once). */
@@ -384,6 +386,8 @@ export class Game {
     }
     this.ruts = new RutsView(sim.churn, (x, z) => world.terrain.heightAt(x, z));
     view.scene.add(this.ruts.mesh);
+    this.washouts = new WashoutView(sim.washouts);
+    view.scene.add(this.washouts.mesh);
     // Worn wheel lines where the map has them: which way others have driven (v2.25).
     const wheelMarks = wheelMarkSpots(world.features.tracks, (x, z) => world.terrain.waterDepthAt(x, z));
     if (wheelMarks.length)
@@ -2039,6 +2043,7 @@ export class Game {
     this.trafficCars.render(between);
     this.ghost?.update(this.run.elapsed);
     this.ruts.update(frameDt);
+    this.washouts.update();
     this.delivery.render(between);
     this.model.applyCondition(v.condition);
     this.model.setPlanksOnRack(tools.planks.carried);

@@ -3174,3 +3174,31 @@ New `tests/stowedBoards.test.ts`, 16 tests:
 - for each vehicle, nothing of its stowed boards is inside a spare wheel. This failed on five vehicles before the moves.
 
 `tests/spares.test.ts` passes, with the 40s' spare in its new place.
+
+## v2.42: washout edges wear
+
+The owner: the washouts' edges were perfect right angles; "it should work like in real life, the more you drive edges the more smooth they get, the more you erode others, the harder they get to pass". Agreed in two questions: a wheel rolling over an edge rounds it into a slope; a wheel spinning at an edge digs a hole at its foot and cuts it back square; and (second question) a wheel nudging steadily against an edge without spinning crumbles it slowly, so patience can get a car through a fresh washout without the boards.
+
+**What ships.** Rounding, by driving over an edge or nudging it, and squaring, by spinning at it. **The hole at the foot of a spun-at edge does not ship yet** (below, and in the roadmap): a spun-at edge goes back to square, as hard as a fresh one, but no harder.
+
+**How a lip is made now.** Each washout's lips are still the boxes they have always been, 3 m long, until they wear: the recovery boards (v2.40) are tuned on exactly those boxes, and the board tests flipped from pass to fail on changes as small as building the same box as a convex hull instead of a cuboid. Each box carries two 1.5 m pieces of wear (`GullyInfo.segments`, `src/sim/world/terrainGen.ts`), so each wheel track wears on its own. Once a piece's rounding passes 0.1 (`SHOWS_FROM`: one car dropping in rounds the near edge about 0.04, so it leaves the washout as it was), that side of the box is rebuilt as one convex hull per piece: the box's own outline across the washout with its edge corner cut back up to 0.9 m and down up to three quarters of the depth in a quarter ellipse (`src/sim/world/washoutShape.ts`). The same outline is drawn (`src/render/washouts.ts`), so the wheels feel what you see; unworn, it is the old box exactly.
+
+**How it wears** (`src/sim/world/washoutWear.ts`, fed by each wheel from `Vehicle.step` through the collider it stands on, so a wheel on a board wears nothing):
+
+- Rolling across a lip's edge (within 0.35 m of where the edge now starts): 0.12 of rounding per metre, less for a slipping tyre.
+- Pushing at an edge, up on it or on the floor at its foot, below 0.5 m/s, with under 30% wheelspin and half throttle or less: 0.02 a second at a quarter throttle or more.
+- Spinning beyond 30%, or held stalled at more than half throttle (flat-out crawling against a wall slips only about 25%, so slip alone missed it): 0.08 of rounding cut away a second. On the floor, the lip worked is the one the wheel is driving at.
+- Half of each wheel's wear goes to the pieces either side: an edge gives way over more than a tyre's width, and a front bumper between two rounded wheel tracks otherwise still hits a square piece.
+- A piece's shape is remade when its rounding has moved 0.04 since it was last made.
+
+The wear lives in the simulation (`Simulation.washouts`), so it holds through restarts from camp; it is not saved, and a reload starts square (roadmap).
+
+**Driven** (`tests/washoutWear.test.ts`): square, a crawl in low range with both lockers stops at the sand washout, and its flat-out spinning leaves the edge square. Fully rounded, the same crawl goes through. Fifteen seconds at a quarter throttle and then flat-out crawling: stuck. A minute and a half at a quarter throttle first: the far edge rounds past half and the car crawls out. At 0.4 throttle the tyres spin and cut the edge back instead, so the window for nudging is narrow.
+
+**The hole, tried and taken out.** Three ways were tried. A floor solid over a heightfield cut deeper for room changed the unworn floor, and the board tests failed. Lowering each wheel's suspension over a hole, as the ruts do, does not lower a ray-cast wheel: it shortened the rays so the front wheels hung in the air over the "hole". The way that would work is to rebuild the ground's heightfield, cut deeper in the gap, the first time an edge is dug, and lay a finer floor over the gap with the hole in it; that is a bigger piece of work, so it is a follow-up.
+
+**Board tests.** All four pass with the wear on: the CREB washout stops a car square on and the boards get it out (`tests/tools.test.ts`), the CREB stretch test and the Telegraph washout test (`telegraphDrive.test.ts`). The Telegraph full-run test (`drives from Bramwell Junction to Gunshot camp in the short 40`) fails at the washout on `main` too, since v2.40; it is not this update's.
+
+**Tools.** `window.__game.wearWashouts(round, side?)` and `scripts/shoot.ts`'s `wash:round[,side]` step set the rounding, for screenshots and checking. Drives can set or read it through `drivePath`'s new `before` and `after` hooks.
+
+**Looked at.** The sand washout at 11 am from above the track and along the trench, fresh, with both sides half and fully rounded, and a low view across it. Fresh, it is the washout as it was (dark lip slabs, the textured floor and its puddle). Worn, each edge shows a lighter rounded band, wider the more it has worn, stepping where the wear changes from piece to piece. No vehicle was touched, so no reviewer pass.
