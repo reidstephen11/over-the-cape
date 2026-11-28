@@ -4,7 +4,7 @@ import { telegraphEpisode } from '../src/data/episodes/telegraph';
 import { telegraphMap } from '../src/data/episodes/telegraphMap';
 import { troopyTuning } from '../src/data/troopy';
 import { vehicleTuning } from '../src/data/vehicle';
-import { along, drivePath, episodeDay, type Path } from './helpers/pathDrive';
+import { along, drivePath, episodeDay, roundGully, type Path } from './helpers/pathDrive';
 import { telegraphWorld } from './world';
 
 /**
@@ -68,15 +68,13 @@ describe('the Telegraph Track on the right line', () => {
       );
 
   it(
-    'climbs out of the washout on the sand on the recovery boards, and stops at it without them',
+    'drives round the washout on the sand, and stops at it straight on',
     async () => {
+      // The owner (v2.40): the washout can be driven round. Getting out of it on the boards
+      // is hit and miss in the sim (DECISIONS v2.43, v2.45) and is tested on the CREB's.
       const path = along(world, [['the-sand', 130, 175]]);
-      // In low range at the washout, as a player takes it.
-      const crawlNear: [number, number, number][] = [[washout.x, washout.z, 14]];
-      expect((await drivePath(world, path, { psi: 18, day: dry, planks: washout, crawlNear })).done).toBe(
-        true,
-      );
-      expect((await drivePath(world, path, { psi: 18, day: dry, crawlNear })).done).toBe(false);
+      expect((await drivePath(world, roundGully(path, washout, 1), { psi: 18, day: dry })).done).toBe(true);
+      expect((await drivePath(world, path, { psi: 18, day: dry })).done).toBe(false);
     },
     SLOW,
   );
@@ -232,14 +230,15 @@ describe('a clean run of the whole Telegraph Track', () => {
       ['gunshot-chute', 0, 1e9],
     ]);
     const fuel = telegraphEpisode.loadout.fuel;
-    const r = await drivePath(world, route, {
+    // Round the washout on the sand, as the owner says it can be driven (v2.40 to v2.45 got out
+    // of it on the boards, which is hit and miss in the sim).
+    const r = await drivePath(world, roundGully(route, washout, 1), {
       mode: 'high',
       speed: 9,
       psi: 18,
       limit: 1500,
       giveUpAfter: 40,
       fuelScale: telegraphEpisode.fuelScale,
-      planks: washout,
       day: dry,
       crawlNear: [
         [0, 615, 30],

@@ -42,6 +42,33 @@ export function along(
   return out;
 }
 
+/**
+ * The path bent round one end of a washout, as a driver goes round one that is short enough
+ * (the southern Telegraph Track's, which the owner said can be driven round): points within
+ * `reach` of the trench either side are moved along it towards its end on `side` (+1 the way
+ * its heading points, -1 the other), to `margin` past the end where the path crosses it.
+ */
+export function roundGully(
+  path: readonly (readonly [number, number])[],
+  g: GullyDef,
+  side: 1 | -1,
+  margin = 3,
+  reach = 12,
+): [number, number][] {
+  const h = (g.headingDeg * Math.PI) / 180;
+  const [ux, uz] = [Math.sin(h), -Math.cos(h)];
+  const [nx, nz] = [Math.cos(h), Math.sin(h)];
+  const end = side * (g.length / 2 + margin);
+  return path.map(([x, z]) => {
+    const a = (x - g.x) * ux + (z - g.z) * uz;
+    const b = (x - g.x) * nx + (z - g.z) * nz;
+    if (Math.abs(b) >= reach) return [x, z];
+    const w = 0.5 * (1 + Math.cos((Math.PI * Math.abs(b)) / reach));
+    const a2 = a + (end - a) * w;
+    return [g.x + ux * a2 + nx * b, g.z + uz * a2 + nz * b];
+  });
+}
+
 export interface PathDriveOptions {
   tuning?: VehicleTuning;
   /** 'crawl': low range, precision crawl, both lockers (or open with `open`). 'high': high range, open diffs, at `speed`. */
