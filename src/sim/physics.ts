@@ -174,7 +174,7 @@ export class Physics {
 
   /**
    * Remake the ground's heightfield with some samples cut deeper than the terrain's own
-   * (index → metres: a washout's floor, v2.43). The terrain itself, shared with anything
+   * (index → metres: a washout's floor, v2.45). The terrain itself, shared with anything
    * else built on the same world, is left as it is, and so is the fine detail on top.
    */
   replaceTerrain(terrain: Terrain, lowered: ReadonlyMap<number, number>): RAPIER.Collider {

@@ -529,7 +529,7 @@ export function driver(world: World, env: EnvironmentConfig = lateAfternoon) {
       pilot.lowRange = crawl;
       const bridge = planks ? new PlankCrossing(sim, v, planks) : null;
       // The boards are checked on an undug washout: they are not yet reliable out of a hole
-      // dug by the wheelspin before them (v2.43, docs/ROADMAP.md).
+      // dug by the wheelspin before them (v2.45, docs/ROADMAP.md).
       if (planks) sim.washouts.holes = false;
       const rolling = { back: false };
       const giveUp = giveUpAfter > 0 ? new GiveUp(path, giveUpAfter) : null;

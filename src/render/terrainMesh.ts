@@ -450,11 +450,11 @@ export class TerrainMesh {
     }
   }
 
-  /** Samples the simulation has cut deeper than the terrain's own (index → metres), v2.43. */
+  /** Samples the simulation has cut deeper than the terrain's own (index → metres), v2.45. */
   private lowered: ReadonlyMap<number, number> | null = null;
 
   /**
-   * Draw the ground cut deeper at these samples (a washout's floor, v2.43), remaking it over
+   * Draw the ground cut deeper at these samples (a washout's floor, v2.45), remaking it over
    * the 1 m samples from (ix0, iz0) to (ix1, iz1).
    */
   refresh(lowered: ReadonlyMap<number, number>, ix0: number, iz0: number, ix1: number, iz1: number): void {

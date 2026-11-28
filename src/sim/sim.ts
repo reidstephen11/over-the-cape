@@ -725,7 +725,7 @@ export class Simulation {
   }
 
   /**
-   * The first hole dug in a washout (v2.43): cut the ground under its gap deeper so a hole has
+   * The first hole dug in a washout (v2.45): cut the ground under its gap deeper so a hole has
    * room, and lay the ground as it was over the gap as a shape of its own, dug at the lips'
    * feet. Until then the washout is exactly the ground it always was.
    */

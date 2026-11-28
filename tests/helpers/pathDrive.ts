@@ -87,7 +87,7 @@ export async function drivePath(world: World, path: Path, o: PathDriveOptions = 
     else if (o.creekRise !== undefined || o.flowScale !== undefined)
       sim.setWeather(env, o.creekRise ?? 0, o.flowScale ?? 1);
     // The boards are checked on an undug washout: they are not yet reliable out of a hole
-    // dug by the wheelspin before them (v2.43, docs/ROADMAP.md).
+    // dug by the wheelspin before them (v2.45, docs/ROADMAP.md).
     if (o.planks) sim.washouts.holes = false;
     o.before?.(sim);
     const [x0, z0] = path[0];

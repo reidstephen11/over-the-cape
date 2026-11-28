@@ -2,7 +2,7 @@ import type { GullyInfo } from './features';
 import { ROUND_RUN, washoutLocal } from './washoutShape';
 
 /**
- * How the washouts' edges have worn over the run (v2.42; holes v2.43). A wheel rolling over a
+ * How the washouts' edges have worn over the run (v2.42; holes v2.45). A wheel rolling over a
  * lip's edge, or pushing steadily against it without spinning, wears it round, so the more an
  * edge is driven the easier it gets. A wheel spinning at a lip, on the floor at its foot or
  * scrabbling on its edge, cuts it back square and digs a hole at its foot, so an edge you
@@ -66,7 +66,7 @@ export class WashoutWear {
   private readonly dugBuilt: number[][][];
   private readonly pieces = new Map<number, WashoutPiece>();
   /**
-   * Whether spinning wheels dig holes (v2.43). The recovery-board tests switch it off: they
+   * Whether spinning wheels dig holes (v2.45). The recovery-board tests switch it off: they
    * check the boards on an undug washout, and the boards are not yet reliable out of a hole.
    */
   holes = true;

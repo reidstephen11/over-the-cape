@@ -1,7 +1,7 @@
 import type { GullyInfo, GullySegment } from './features';
 
 /**
- * The shape of a washout's lips and floor as they wear (v2.42, the hole v2.43). Each lip
+ * The shape of a washout's lips and floor as they wear (v2.42, the hole v2.45). Each lip
  * starts as the box it has always been; cars driving its edge round it off into a slope, and
  * wheels spinning at it cut it back square and dig a hole in the floor at its foot. The
  * shapes are shared by the colliders and the drawing, so the wheels feel what you see.

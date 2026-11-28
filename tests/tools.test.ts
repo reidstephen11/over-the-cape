@@ -177,7 +177,7 @@ describe('recovery boards and the CREB ridge washout (v2.40; planks on a test gu
     const v = sim.addVehicle('p', sim.poseAt(start.x, start.z, heading));
     sim.toolsOf('p').planks.carried = plankTuning.count;
     // The boards on an undug washout: they are not yet reliable out of a hole dug by the
-    // wheelspin before them (v2.43, docs/ROADMAP.md).
+    // wheelspin before them (v2.45, docs/ROADMAP.md).
     sim.washouts.holes = false;
     // Settle and come to a stop, as a driver would before getting the boards out.
     runSim(sim, 1.5, { handbrake: true });

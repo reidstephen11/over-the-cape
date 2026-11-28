@@ -3244,3 +3244,25 @@ New `tests/testDropIns.test.ts` (2):
 
 - the Daintree start leaves every wheel dry, on something other than water, after two seconds settling;
 - the long drive's start is on the track, at least 5 m past the furthest place the tree can fall, and at least 10 m short of the bog's edge.
+
+## v2.45: washout holes
+
+The second half of the owner's request ("the more you erode others, the harder they get to pass"), agreed in v2.42 and left out then: a wheel spinning at a washout's lip digs a hole in the floor at its foot. Asked whether to build it next, the owner said yes.
+
+**How it digs** (`src/sim/world/washoutWear.ts`). Spinning beyond 30%, or held stopped (under 0.05 m/s) at more than half throttle, a wheel on the floor digs at the foot of the lip it is driving at, 0.04 of the deepest hole a second; on the lip's edge, half that. Half goes to the pieces either side, as with rounding. The hole only shows once it is 0.35 dug (`HOLE_FROM`, about nine seconds of hard spinning): a moment's wheelspin leaves nothing. The deepest hole is half the washout's depth, at most 0.3 m (`scourDepth`): 0.3 m at the sand washout, 0.25 m at the CREB's. It is full depth within 0.4 m of the wall and fades to nothing mid-gap (`holeDepth`). Gentle pushing, which rounds an edge, now needs half throttle or less again (v2.42 had that limit; the first cut of this update lost it, and a flat-out crawl rounded edges).
+
+**How it is made** (`Simulation.cutWashoutFloor`, `buildFloor`). Until a washout's first hole shows, nothing about it changes: the ground is the ground it always was. Then, once:
+
+- The ground's 1 m samples across the trench's full-depth floor (within the gap's half-width plus 0.65 m, and 1.45 m short of the lips' ends) are cut a hole's depth plus 5 cm deeper. Every triangle that lowers stays under the lips. The simulation keeps these cuts itself (`groundCuts`) and rebuilds the physics heightfield with them (`Physics.replaceTerrain`). The world's terrain is left as it is: tests share one world, and changing it carried one test's hole into the next.
+- Over the gap goes a floor of its own (`floorMesh` in washoutShape.ts): the ground's own 1 m triangles under the gap, as they were, each cut into 4 × 4 in the same plane, so undug it is exactly the old floor. The hole is dug into it, and it is remade each time a hole deepens a step.
+- The drawn ground over that patch is remade with the cuts (`TerrainMesh.refresh`), and `WashoutView` draws the dug floor: plain dirt, darker towards a dug wall.
+
+**Tried first and dropped.** A floor of 11 × 3 points per segment sampled from the ground: near enough to the eye, but it changed the floor enough to flip the board tests, as did rebuilding the lips whenever a hole deepened even though their shape had not changed (each rebuild unsettles the physics). Lips are now remade only when their rounding moves, the floor only when the hole does.
+
+**The boards.** With holes on, the board tests failed after the 25 s of flat-out spinning before the boards go down: the hole is dug by then. Checked on v2.42, which has no holes: a car stuck square in the CREB washout got out on the boards from none of nine starting points around the test's own (0.5 m back or forward, 3° either way) after 8 s or 25 s of spinning; the test passes from its one spot. So getting out on the boards is hit and miss in the sim already, and any change at the washout flips the test. Asked, the owner chose to ship the holes and adjust the tests: the board tests switch digging off (`WashoutWear.holes = false` in `tests/tools.test.ts`, `drivePath` and the CREB `stretch` helper whenever boards are used), so they check the boards on an undug washout, as they were written to. Making the boards dependable is in the roadmap.
+
+**Driven** (`tests/washoutWear.test.ts`, 14): square, a crawl stops at the sand washout and its spinning digs past a fifth of a hole while the edge stays square. Fully rounded, the crawl goes through; fully rounded with full holes dug, it stops. Once a hole is dug the ground is cut once (`groundVersion` 1); against the dug wall the floor is at least 0.8 of the hole's depth lower and 0.2 m out at least 0.4 of it, and mid-gap and at the other wall it is as it was. Nudging, restarts from camp and the wear rules as in v2.42. The four board tests and the Telegraph washout test pass. The Telegraph full run fails at the washout as on `main` since v2.40, and two more fail on `main` before this update too (the CREB ridge in the wet in the short-wheelbase 4WD, and the board drawing check in `renderGeometry`).
+
+**Tools.** `window.__game.wearWashouts(round, side?, scour?)` and `scripts/shoot.ts`'s `wash:round[,side[,scour]]` (side -1 for both) dig the holes too.
+
+**Looked at.** The sand washout at 11 am, both sides dug in full, from along the trench and from above: the floor sinks into a dark V towards each wall, and the trench's ends and the lips are as they were. The drawn floor is plain where it was textured, and the old puddle still draws at its own level over the cut; both are in the roadmap if they bother the owner.
