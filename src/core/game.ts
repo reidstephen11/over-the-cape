@@ -83,6 +83,7 @@ import { PaperMap } from '../ui/paperMap';
 import { Fade, PauseMenu, showGearboxSetting, type PauseStatusCell } from '../ui/menus';
 import { HistoryCard, ResultCard, type ResultButton } from '../ui/episodeCards';
 import { plankTuning } from '../data/tools';
+import { createCondition } from '../sim/vehicle/condition';
 import { FreeCamera } from '../debug/freeCamera';
 import { DebugOverlay } from '../debug/overlay';
 import { DebugTools } from '../debug/debugTools';
@@ -497,7 +498,13 @@ export class Game {
             this.devTookOver = true;
             this.updateEnvironment(true);
           },
-          teleport: (p) => this.teleportToPoi(p),
+          // A fresh truck at each jump (v2.44): a playtest found earlier damage carried into the
+          // next run, so two runs could not be compared. The fuel stays as it was.
+          teleport: (p) => {
+            this.teleportToPoi(p);
+            const c = this.vehicle.condition;
+            Object.assign(c, createCondition(c.fuel));
+          },
           vehicle: (id) => {
             if (id === this.vehicleId) return;
             void this.fade.run(() => this.swapVehicle(id));
