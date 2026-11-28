@@ -38,6 +38,8 @@ import { poseOf, snapshotPose } from './bodyPose';
 import type { SurprisePlan } from './world/surprisePlan';
 import { StuckVehicle, type StuckVehicleDef } from './stuckVehicle';
 import { ChurnMap } from './world/churn';
+import { WashoutWear } from './world/washoutWear';
+import { lipHull } from './world/washoutShape';
 import { poseBehind, Trailer, type TrailerEvent } from './trailer';
 import { DRUM, canCouple, trailers, trailerTuning, type TrailerTuning } from '../data/trailers';
 import { CargoDrum } from './cargoDrum';
@@ -150,6 +152,10 @@ export class Simulation {
    * Simulator v0.31, `EpisodeDef.feltRuts`). Unset, as in Over the Cape, the vehicles feel none.
    */
   ruts: RutField | undefined;
+  /** How the washouts' edges have worn over the run (v2.42), kept through restarts from camp. */
+  readonly washouts: WashoutWear;
+  /** The washouts' lip colliders, by "gully,box". */
+  private readonly washoutColliders = new Map<string, RAPIER.Collider[]>();
   /** Trailers, hitched or standing on their jockey wheels, by id. */
   readonly trailers = new Map<string, Trailer>();
   readonly looseDrums = new Map<string, CargoDrum>();
@@ -199,8 +205,15 @@ export class Simulation {
     this.physics = new Physics(R, this.ground);
     this.physics.addTerrain(terrain);
     this.physics.addWalls(...world.map.wall);
+    // The washouts' lips are made from their wear, and remade as it changes (first, where
+    // their boxes have always been among the static boxes).
+    this.washouts = new WashoutWear(world.features.gullies);
+    this.washouts.terrainHandle = this.physics.terrainCollider?.handle ?? -1;
+    world.features.gullies.forEach((g, gi) =>
+      new Set(g.segments.map((s) => s.box)).forEach((box) => this.buildWashout(gi, box)),
+    );
     for (const b of world.features.boxes)
-      this.physics.addStaticBox(b, b.kind === 'ledge' ? SurfaceId.Rock : SurfaceId.Dirt);
+      if (b.kind === 'ledge') this.physics.addStaticBox(b, SurfaceId.Rock);
     for (const r of world.features.rocks) this.physics.addStaticRock(r);
     for (const t of world.features.timbers) this.physics.addStaticRock(t, 0.7, SurfaceId.Wood);
     this.addScatterColliders();
@@ -607,6 +620,7 @@ export class Simulation {
         return env.waterLevelOffset;
       },
       churn: this.churn,
+      washouts: this.washouts,
       // Looked up each time: the game may hand the simulation its ruts after the vehicle is made.
       get ruts() {
         return sim.ruts;
@@ -669,6 +683,35 @@ export class Simulation {
     // The driver keeps the lights as they had them.
     v.lights = old.lights;
     return v;
+  }
+
+  /** (Re)make one washout segment's two lips and floor from its wear. */
+  private buildWashout(gi: number, box: number): void {
+    const key = `${gi},${box}`;
+    for (const c of this.washoutColliders.get(key) ?? []) {
+      this.washouts.unregister(c.handle);
+      this.physics.world.removeCollider(c, true);
+    }
+    const g = this.world.features.gullies[gi];
+    const w = this.washouts;
+    const segs = g.segments.flatMap((s, k) => (s.box === box ? [k] : []));
+    const made: RAPIER.Collider[] = [];
+    for (const side of [0, 1] as const) {
+      // An unworn lip is the box it has always been (the boards are tuned on exactly that);
+      // once either half has worn, each half is its own worn outline.
+      if (segs.every((k) => w.shapeRound(gi, k, side) === 0)) {
+        const c = this.physics.addStaticBox(g.segments[segs[0]].boxes[side], SurfaceId.Dirt);
+        w.register(c.handle, { gully: gi, side, segs });
+        made.push(c);
+      } else
+        for (const k of segs) {
+          const hull = lipHull(g, g.segments[k], side, w.shapeRound(gi, k, side));
+          const c = this.physics.addStaticHull(hull.points, SurfaceId.Dirt);
+          w.register(c.handle, { gully: gi, side, segs: [k] });
+          made.push(c);
+        }
+    }
+    this.washoutColliders.set(key, made);
   }
 
   toolsOf(id: string): VehicleTools {
@@ -770,6 +813,13 @@ export class Simulation {
         this.events.emit('surprise', e);
     for (const d of this.looseDrums.values()) d.step(dt, this.env.waterLevelOffset);
     for (const t of this.trailers.values()) t.step(dt);
+    const remake = new Set<string>();
+    for (const [gi, k] of this.washouts.takeDirty())
+      remake.add(`${gi},${this.world.features.gullies[gi].segments[k].box}`);
+    for (const key of remake) {
+      const [gi, box] = key.split(',').map(Number);
+      this.buildWashout(gi, box);
+    }
     this.physics.step();
     for (const t of this.trailers.values()) {
       for (const event of t.postStep(dt, this.damage)) {

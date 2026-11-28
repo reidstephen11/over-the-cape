@@ -13,6 +13,7 @@
  *                               only starts it, so a drive scripted without this barely moves)
  *   click:<selector>            click a page element (a Test mode button, say)
  *   wait:<ms>
+ *   wash:round[,side]           round every washout's lips (side 0 or 1, else both)
  *   log                         print vehicle state
  */
 import { chromium } from '@playwright/test';
@@ -99,7 +100,13 @@ for (const s of steps) {
     const inp = JSON.parse(arg);
     await page.evaluate((inp) => window.__game?.setInput(Object.keys(inp).length ? inp : null), inp);
   } else if (cmd === 'click') await page.locator(arg).first().click();
-  else if (cmd === 'wait') await page.waitForTimeout(Number(arg));
+  else if (cmd === 'wash') {
+    const [round, side] = arg.split(',').map(Number);
+    await page.evaluate(
+      ([r, sd]) => window.__game?.wearWashouts(r, Number.isNaN(sd) ? undefined : (sd as 0 | 1)),
+      [round, side ?? NaN],
+    );
+  } else if (cmd === 'wait') await page.waitForTimeout(Number(arg));
   else if (cmd === 'log') console.log(JSON.stringify(await page.evaluate(() => window.__game?.vehicle())));
 }
 const stats = await page.evaluate(() => window.__game?.stats());

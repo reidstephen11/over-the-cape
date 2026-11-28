@@ -66,6 +66,10 @@ export interface PathDriveOptions {
   /** Metres the creeks stand above their own level, and their current's multiple. */
   creekRise?: number;
   flowScale?: number;
+  /** Called on the new simulation before the drive (to wear a washout, say). */
+  before?: (sim: Simulation) => void;
+  /** Called on the simulation when the drive ends, before it is freed. */
+  after?: (sim: Simulation) => void;
 }
 
 /**
@@ -82,6 +86,7 @@ export async function drivePath(world: World, path: Path, o: PathDriveOptions = 
     if (o.day) sim.setWeather(env, o.day.creekRise, o.day.flowScale);
     else if (o.creekRise !== undefined || o.flowScale !== undefined)
       sim.setWeather(env, o.creekRise ?? 0, o.flowScale ?? 1);
+    o.before?.(sim);
     const [x0, z0] = path[0];
     const [x1, z1] = path[Math.min(path.length - 1, 4)];
     const heading = (Math.atan2(x1 - x0, -(z1 - z0)) * 180) / Math.PI;
@@ -176,6 +181,7 @@ export async function drivePath(world: World, path: Path, o: PathDriveOptions = 
           );
       }
     }
+    o.after?.(sim);
     const c = v.condition;
     return {
       done: pilot.done,

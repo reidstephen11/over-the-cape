@@ -1,4 +1,5 @@
 import type { BogDef, ClearWaterDef, CreekDef, GullyDef, TrackDef } from './mapTypes';
+import type { LipSection } from './washoutShape';
 import type { DensePolyline } from './polyline';
 
 /** A track after generation: dense centreline and its final height profile. */
@@ -44,6 +45,30 @@ export interface GullyInfo {
   dirZ: number;
   /** Bottom height of the trench at its centre. */
   bottom: number;
+  /**
+   * The lengths of trench with sheer lips, end to end along the gully (v2.42): their edges
+   * wear as cars use them (src/sim/world/washoutWear.ts).
+   */
+  segments: GullySegment[];
+}
+
+/** One length of a washout's lips and floor, between `a0` and `a1` metres along it. */
+export interface GullySegment {
+  a0: number;
+  a1: number;
+  /** The lip boxes this piece is half of (two pieces to a box), and their index along the washout. */
+  box: number;
+  boxes: [StaticBox, StaticBox];
+  /**
+   * Each lip's unworn outline across the washout (index 0: the -1 side, 1: the +1 side):
+   * `LipSection` in src/sim/world/washoutShape.ts. Level along the segment.
+   */
+  lips: [LipSection, LipSection];
+  /**
+   * Ground height before the cut at the gap's two edges, at the start and end of the segment
+   * ([end][side]): the floor is the washout's depth below.
+   */
+  edges: [[number, number], [number, number]];
 }
 
 export interface StaticLog {

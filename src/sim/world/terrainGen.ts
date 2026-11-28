@@ -14,7 +14,8 @@ import {
   patchTint,
   trackTint,
 } from './terrain';
-import type { CreekInfo, GullyInfo, StaticBox, TerrainFeatures, TrackInfo } from './features';
+import type { CreekInfo, GullyInfo, GullySegment, StaticBox, TerrainFeatures, TrackInfo } from './features';
+import { boxSection, type LipSection } from './washoutShape';
 import { buildDetailPatch, type DetailPatch } from './detail';
 import { BEARING, onBridge } from './bridges';
 import {
@@ -867,34 +868,84 @@ export function* generateTerrainSteps(map: MapDef): Generator<GenStep, Generated
   }
   for (const [i, dip] of bogDip) heights[i] -= dip;
 
-  // --- Washout gullies: trench in the heightfield plus vertical lips as static boxes ---
+  // --- Washout gullies: trench in the heightfield plus vertical lips ---
+  // The lips wear as cars use them (washoutWear.ts, v2.42).
   const gullies: GullyInfo[] = [];
   const gullyMask = new Uint8Array(n);
   for (const g of map.gullies) {
     const a = (g.headingDeg * Math.PI) / 180;
     const dirX = Math.sin(a);
     const dirZ = -Math.cos(a);
-    // Earth walls either side of the gap. They're wide so they cover every heightfield
-    // triangle the trench carving touches (samples are 1 m apart).
+    // Earth walls either side of the gap, as boxes 3 m long that follow the ground across the
+    // gully (the shape they have always had, which the boards are tuned on). They're wide so
+    // they cover every heightfield triangle the trench carving touches (samples are 1 m apart).
     const lipW = 2.2;
     const trenchHalf = g.gap / 2 + 0.65;
     const rampOut = trenchHalf + 0.5;
     const L = g.length / 2;
     const R = L + rampOut + 2;
-    // Record the ground height along the lips before carving.
-    const segLen = 3;
-    const nSeg = Math.ceil(g.length / segLen);
-    // Each wall's top follows the ground across the gully: [inner edge, outer edge] heights.
-    const lipTop: [number, number][][] = [];
-    for (let k = 0; k < nSeg; k++) {
-      const along = -L + (k + 0.5) * (g.length / nSeg);
-      const tops: [number, number][] = [];
-      for (const sgn of [-1, 1]) {
+    const boxLen = 3;
+    const nBox = Math.ceil(g.length / boxLen);
+    // Lips stand only where the trench is cut to its full depth.
+    const lipped = (along: number) => smoothstep(L + 1.5, L - 3, Math.abs(along) + boxLen / 2) >= 0.98;
+    // Ground height along the lips before carving: [inner edge, outer edge] each side.
+    const topsAt = (along: number): [number, number][] =>
+      [-1, 1].map((sgn) => {
         const at = (off: number) =>
           sampleH(g.x + dirX * along - dirZ * off * sgn, g.z + dirZ * along + dirX * off * sgn);
-        tops.push([at(g.gap / 2), at(g.gap / 2 + lipW)]);
-      }
-      lipTop.push(tops);
+        return [at(g.gap / 2), at(g.gap / 2 + lipW)];
+      });
+    const yaw = Math.atan2(dirX, dirZ);
+    const segments: GullySegment[] = [];
+    for (let k = 0; k < nBox; k++) {
+      const a0 = -L + k * (g.length / nBox);
+      const a1 = a0 + g.length / nBox;
+      const along = (a0 + a1) / 2;
+      if (!lipped(along)) continue;
+      const tops = topsAt(along);
+      const made = [0, 1].map((si) => {
+        const sgn = si === 0 ? -1 : 1;
+        const off = sgn * (g.gap / 2 + lipW * 0.5);
+        const [inner, outer] = tops[si];
+        const top = (inner + outer) / 2;
+        const bottom = Math.min(inner, outer) - g.depth - 0.6;
+        const hy = (top - bottom) / 2;
+        const box: StaticBox = {
+          kind: 'gullyLip',
+          x: g.x + dirX * along - dirZ * off,
+          y: top - hy,
+          z: g.z + dirZ * along + dirX * off,
+          hx: lipW / 2,
+          hy,
+          hz: g.length / nBox / 2,
+          yaw,
+          // Box local +x points away from side 1, so roll tilts the top from the inner edge
+          // height towards the outer edge height.
+          roll: Math.atan2(outer - inner, lipW) * -sgn,
+        };
+        // Felt as this box until the lip starts to wear, then as its worn outline
+        // (washoutWear.ts); drawn worn either way.
+        boxes.push(box);
+        return [box, boxSection(box, off, sgn)] as const;
+      });
+      const lips: [StaticBox, StaticBox] = [made[0][0], made[1][0]];
+      const sections: [LipSection, LipSection] = [made[0][1], made[1][1]];
+      // Two pieces of wear to a box, so the edge wears under each wheel track on its own.
+      for (const [b0, b1] of [
+        [a0, along],
+        [along, a1],
+      ])
+        segments.push({
+          a0: b0,
+          a1: b1,
+          box: k,
+          boxes: lips,
+          lips: sections,
+          edges: [b0, b1].map((x) => {
+            const t = topsAt(x);
+            return [t[0][0], t[1][0]];
+          }) as [[number, number], [number, number]],
+        });
     }
     const centreH = sampleH(g.x, g.z);
     for (let iz = Math.floor(g.z - R + halfZ); iz <= Math.ceil(g.z + R + halfZ); iz++)
@@ -914,33 +965,7 @@ export function* generateTerrainSteps(map: MapDef): Generator<GenStep, Generated
         heights[i] -= carve;
         if (lat <= rampOut) gullyMask[i] = 1;
       }
-    for (let k = 0; k < nSeg; k++) {
-      const along = -L + (k + 0.5) * (g.length / nSeg);
-      const endFade = smoothstep(L + 1.5, L - 3, Math.abs(along) + segLen / 2);
-      if (endFade < 0.98) continue;
-      for (let si = 0; si < 2; si++) {
-        const sgn = si === 0 ? -1 : 1;
-        const off = sgn * (g.gap / 2 + lipW * 0.5);
-        const [inner, outer] = lipTop[k][si];
-        const top = (inner + outer) / 2;
-        const bottom = Math.min(inner, outer) - g.depth - 0.6;
-        // Box local +x points to the side the wall is on (sgn), so roll tilts the top
-        // from the inner edge height to the outer edge height.
-        const yaw = Math.atan2(dirX, dirZ);
-        boxes.push({
-          kind: 'gullyLip',
-          x: g.x + dirX * along - dirZ * off,
-          y: top - (top - bottom) / 2,
-          z: g.z + dirZ * along + dirX * off,
-          hx: lipW / 2,
-          hy: (top - bottom) / 2,
-          hz: g.length / nSeg / 2,
-          yaw,
-          roll: Math.atan2(outer - inner, lipW) * -sgn,
-        });
-      }
-    }
-    gullies.push({ def: g, dirX, dirZ, bottom: centreH - g.depth });
+    gullies.push({ def: g, dirX, dirZ, bottom: centreH - g.depth, segments });
   }
 
   yield { progress: 0.68, label: 'Laying surfaces' };
