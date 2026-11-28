@@ -39,6 +39,7 @@ export function surfaceLayer(surface: SurfaceId): TyreLayer {
     case SurfaceId.SoftBed:
       return 'water';
     case SurfaceId.Wood:
+    case SurfaceId.Board:
       return 'wood';
     default:
       return 'dirt';

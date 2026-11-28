@@ -11,6 +11,8 @@ export const SurfaceId = {
   BlackSoil: 8,
   Sand: 9,
   SoftBed: 10,
+  /** A recovery board's top: toothed plastic, pressed steel or a ladder's slots (v2.42). */
+  Board: 11,
 } as const;
 export type SurfaceId = (typeof SurfaceId)[keyof typeof SurfaceId];
 
@@ -160,6 +162,23 @@ export const surfaces: Record<SurfaceId, SurfaceDef> = {
     dust: false,
     spray: false,
     wetGripLoss: 0.3,
+    dirtRate: 0,
+  },
+  /**
+   * The top of a recovery board (v2.42; the boards were timber until then). Their teeth, holes
+   * or slots bite into the tread whether wet or dry: on wet timber a car with its front wheels in
+   * the CREB's washout could not climb out on them. Dry, they grip as the timber did: higher
+   * grip made the climb out of a washout worse, not better (see DECISIONS v2.42).
+   */
+  [SurfaceId.Board]: {
+    id: SurfaceId.Board,
+    name: 'Recovery board',
+    grip: 1.05,
+    rollingResistance: 0.015,
+    sink: 0,
+    dust: false,
+    spray: false,
+    wetGripLoss: 0.05,
     dirtRate: 0,
   },
 };

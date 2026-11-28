@@ -3202,3 +3202,45 @@ The wear lives in the simulation (`Simulation.washouts`), so it holds through re
 **Tools.** `window.__game.wearWashouts(round, side?)` and `scripts/shoot.ts`'s `wash:round[,side]` step set the rounding, for screenshots and checking. Drives can set or read it through `drivePath`'s new `before` and `after` hooks.
 
 **Looked at.** The sand washout at 11 am from above the track and along the trench, fresh, with both sides half and fully rounded, and a low view across it. Fresh, it is the washout as it was (dark lip slabs, the textured floor and its puddle). Worn, each edge shows a lighter rounded band, wider the more it has worn, stepping where the wear changes from piece to piece. No vehicle was touched, so no reviewer pass.
+
+## v2.43: recovery boards grip in the wet
+
+The full unit suite run on v2.40 failed three tests. Each was traced:
+
+- **The short 40 stuck in the CREB's ridge washout on a wet day, with the boards down** (`tests/crebLegs.test.ts`, the ridge leg). Two causes:
+  - **The leg drive undid the diff locks.** It set the locks back to its own setting every step, so the locks put in when the boards went down were taken off again. That helper and the path drive (`tests/helpers/drive.ts`, `tests/helpers/pathDrive.ts`) now keep both locked once the boards are down.
+  - **Placed boards were timber,** which loses 30% of its grip when wet. A recovery board's teeth, holes or slots grip wet or dry. The boards now have their own surface, `SurfaceId.Board`: dry grip as the timber's (1.05), wet loss 5% where timber's was 30%. The rock-and-timber checks that treat it as firm ground (transfer case wind-up, tread scrub on spinning) and the tyre sound (timber) include it.
+- **The Telegraph Track's whole-episode run stopped at the sand washout.** With the diff locks kept, the stretch from Ducie Creek to the Dulhunty through the washout now completes.
+- **The rack display test** expected one plank shown per board carried. Since v2.40 each of the two places stands for a pair. The test now checks that two boards show one place and four show both.
+
+**The climb out of a washout on the boards is a narrow thing.** With the front wheels down in a sheer 0.5 m washout, the front boards lie from the floor up over the far lip at about 50°. That is the only way a 1.15 m board fits there.
+
+- On the CREB's washout, dry, the scripted car got out at timber's grip (1.05). It stayed stuck at 1.0, 1.1, 1.15, 1.2, 1.25, 1.3 and 1.35, so more grip did not help.
+- So the boards' dry grip is kept at 1.05, and only the wet loss changed.
+- In real life the wall would be dug back first. The eroding edges being built in another session will round the edges with use.
+
+**The tool menu's short wedge label** read "Planks". It now reads "Boards".
+
+### Tests
+
+These all pass:
+
+- `tests/tools.test.ts`, the washout tests;
+- the wet CREB ridge leg, which drove out to the end with the boards;
+- `tests/renderGeometry.test.ts`, `tests/rutFeel.test.ts` and `tests/stowedBoards.test.ts`;
+- the transfer case, damage and audio tests.
+
+## v2.44: test-mode jumps for the playtest
+
+An uncoached playtest of the readable crossings (v2.41, the FJ40 on Mild) asked whether a new player could choose a line from the terrain before committing. Its findings on the crossings themselves are the next piece of work. Three findings were about test mode's jumps, which kept the test from asking its question:
+
+- **The Daintree River crossing.** The Test mode panel's **Daintree River crossing** set the car down in the river, under the current, before the engine was started. The place had no starting point of its own, so the jump used its default: 12 m south of the place's middle, facing north, which is in the water. It now has one: 40 m down the track to the water, on the dry bank about 25 m back from the water's edge, facing the crossing. Photographed from the cab and from behind: the river and the far bank are in view, and the wheels are on gravel and dry.
+- **The long drive.** It set the car down at the drive's start, before both places the run's dead tree can come down (50 to 120 m and 130 to 205 m along). So the tree fell before the bog was reached. It now starts 218 m along, past them, and 22 m short of the bog's soft ground (240 to 260 m), facing it. Photographed: on the sand, the bog ahead.
+- **A fresh truck at each jump.** Damage from one run carried into the next after a jump, so a midday run and a 4:30 pm run were not alike. Each Test mode jump now resets the truck's condition: engine, tyres, suspension, dents, dirt and flooding. The fuel is kept as it was. Only test mode's jumps do this. The debug tools' teleport and the pause menu's return to camp are unchanged.
+
+### Tests
+
+New `tests/testDropIns.test.ts` (2):
+
+- the Daintree start leaves every wheel dry, on something other than water, after two seconds settling;
+- the long drive's start is on the track, at least 5 m past the furthest place the tree can fall, and at least 10 m short of the bog's edge.

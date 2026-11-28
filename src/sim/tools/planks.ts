@@ -170,6 +170,6 @@ export function createPlankBody(physics: Physics, pose: PlankPose, B: BoardDef):
       .setCollisionGroups(groups(Groups.DYNAMIC, 0xffff)),
     body,
   );
-  physics.colliderSurface.set(c.handle, SurfaceId.Wood);
+  physics.colliderSurface.set(c.handle, SurfaceId.Board);
   return body;
 }
