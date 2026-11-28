@@ -77,7 +77,11 @@ export function updateDamage(v: Vehicle, mode: DamageMode, dt: number): DamageEv
     else if (intact && w.contact && sharp > 0 && v.rand() < (sharp * sharpPerKm(v, w)) / 1000)
       cut(i, 'puncture', 'sharp');
     // Spinning hard on rock wears through the tread.
-    else if (intact && w.contact && (w.surface === SurfaceId.Rock || w.surface === SurfaceId.Wood)) {
+    else if (
+      intact &&
+      w.contact &&
+      (w.surface === SurfaceId.Rock || w.surface === SurfaceId.Wood || w.surface === SurfaceId.Board)
+    ) {
       const scrub =
         v.transfer.windup *
         Math.min(1, Math.abs(v.speed) / 2) *

@@ -18,6 +18,7 @@ const SURFACE_COLORS: Record<number, number> = {
   [SurfaceId.BlackSoil]: 0x3b3a2c,
   [SurfaceId.Sand]: 0xd2bf97,
   [SurfaceId.SoftBed]: 0x7c9a86,
+  [SurfaceId.Board]: 0xe9701e,
 };
 
 interface SliderDef {
