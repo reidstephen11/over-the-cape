@@ -5,7 +5,9 @@ import { loadRapier } from '../src/sim/physics';
 import { Simulation } from '../src/sim/sim';
 import { setPressure } from '../src/sim/vehicle/tyrePressure';
 import {
+  holeDepth,
   lipHull,
+  scourDepth,
   ROUND_DROP,
   ROUND_RUN,
   stepHeight,
@@ -16,6 +18,7 @@ import {
   PUSH_PER_S,
   ROUND_PER_M,
   SHARPEN_PER_S,
+  DIG_PER_S,
   SHOWS_FROM,
   WashoutWear,
 } from '../src/sim/world/washoutWear';
@@ -83,6 +86,21 @@ describe('the wear rules', () => {
     expect(w.round(0, mid, 0)).toBeCloseTo(0.5 - 2 * SHARPEN_PER_S, 2);
   });
 
+  it('digs a hole at the foot of the lip under a spinning wheel, half as fast from up on its edge', () => {
+    const w = wearWith();
+    const [x, z] = at(-half + 0.3);
+    for (let t = 0; t < 2; t += DT) w.work(2, x, z, ...toSide0, 1, 0, 1, DT);
+    expect(w.scour(0, mid, 0)).toBeCloseTo(2 * DIG_PER_S, 2);
+    expect(w.scour(0, mid, 1)).toBe(0);
+    const [ex, ez] = at(-(half + 0.1));
+    for (let t = 0; t < 2; t += DT) w.work(1, ex, ez, ...toSide0, 1, 0, 1, DT);
+    expect(w.scour(0, mid, 0)).toBeCloseTo(3 * DIG_PER_S, 2);
+    // A moment's spinning leaves no hole; nine seconds or so does.
+    expect(w.dug(0)).toBe(false);
+    for (let t = 0; t < 8; t += DT) w.work(2, x, z, ...toSide0, 1, 0, 1, DT);
+    expect(w.dug(0)).toBe(true);
+  });
+
   it('works the lip the wheel is driving at, not the one behind it', () => {
     const w = wearWith();
     // In the middle of the gap, nearer side 1, but driving at side 0.
@@ -139,6 +157,15 @@ describe('the worn shapes', () => {
     expect(topNear(0, 1, ROUND_RUN)).toBeGreaterThan(edge(0)[1] - 0.1);
   });
 
+  it('digs the floor deepest against the wall, nothing mid-gap', () => {
+    const d = scourDepth(g.def.depth);
+    expect(holeDepth(g, -half, [1, 0])).toBeCloseTo(d, 5);
+    expect(holeDepth(g, -half + 0.3, [1, 0])).toBeGreaterThan(0.5 * d);
+    expect(holeDepth(g, 0, [1, 1])).toBe(0);
+    expect(holeDepth(g, half, [1, 0])).toBe(0);
+    expect(holeDepth(g, half, [0, 0.5])).toBeCloseTo(0.5 * d, 5);
+  });
+
   it('makes the step lower as it rounds', () => {
     const d = g.def.depth;
     expect(stepHeight(d, 0)).toBeCloseTo(d);
@@ -154,9 +181,10 @@ describe('the washout on the sand, worn', () => {
     });
 
   it(
-    'stops a car square, and spinning at it leaves the edge square',
+    'stops a car square, and spinning at it leaves the edge square and digs a hole at its foot',
     async () => {
       let worn = 0;
+      let dug = 0;
       const r = await drivePath(world, path, {
         psi: 18,
         day: dry,
@@ -164,10 +192,12 @@ describe('the washout on the sand, worn', () => {
         after: (sim) =>
           g.segments.forEach((_, k) => {
             worn = Math.max(worn, sim.washouts.round(0, k, 0), sim.washouts.round(0, k, 1));
+            dug = Math.max(dug, sim.washouts.scour(0, k, 0), sim.washouts.scour(0, k, 1));
           }),
       });
       expect(r.done).toBe(false);
       expect(worn).toBeLessThan(SHOWS_FROM);
+      expect(dug).toBeGreaterThan(0.2);
     },
     SLOW,
   );

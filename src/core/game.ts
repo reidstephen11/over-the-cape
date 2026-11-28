@@ -225,6 +225,8 @@ export class Game {
   private churnNoted = false;
   private readonly ruts: RutsView;
   private readonly washouts: WashoutView;
+  /** The ground change last drawn (`Simulation.groundVersion`). */
+  private groundSeen = 0;
   /** Stranded drivers winched out so far this run. */
   private strandedFreed = new Set<string>();
   /** The supply run's drums are delivered (shown once). */
@@ -2044,6 +2046,11 @@ export class Game {
     this.ghost?.update(this.run.elapsed);
     this.ruts.update(frameDt);
     this.washouts.update();
+    if (this.groundSeen !== this.sim.groundVersion && this.sim.groundChanged) {
+      this.groundSeen = this.sim.groundVersion;
+      const r = this.sim.groundChanged;
+      this.view.terrainMesh.refresh(this.sim.groundCuts, r.ix0, r.iz0, r.ix1, r.iz1);
+    }
     this.delivery.render(between);
     this.model.applyCondition(v.condition);
     this.model.setPlanksOnRack(tools.planks.carried);

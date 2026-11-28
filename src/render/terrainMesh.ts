@@ -450,6 +450,23 @@ export class TerrainMesh {
     }
   }
 
+  /** Samples the simulation has cut deeper than the terrain's own (index → metres), v2.43. */
+  private lowered: ReadonlyMap<number, number> | null = null;
+
+  /**
+   * Draw the ground cut deeper at these samples (a washout's floor, v2.43), remaking it over
+   * the 1 m samples from (ix0, iz0) to (ix1, iz1).
+   */
+  refresh(lowered: ReadonlyMap<number, number>, ix0: number, iz0: number, ix1: number, iz1: number): void {
+    this.lowered = lowered;
+    for (const n of this.nodes.values()) {
+      const size = LEVELS[n.level].size;
+      if (!n.mesh || n.ix > ix1 || n.iz > iz1 || n.ix + size < ix0 || n.iz + size < iz0) continue;
+      n.mesh.geometry.dispose();
+      n.mesh.geometry = this.buildGeometry(n.ix, n.iz, size, LEVELS[n.level].step);
+    }
+  }
+
   /** Number of drawn nodes per level (debug). */
   lodCounts(): number[] {
     const counts = [0, 0, 0, 0];
@@ -840,7 +857,7 @@ export class TerrainMesh {
         const iz = Math.max(0, Math.min(t.sizeZ, sz));
         const v = j * row + i;
         pos[v * 3] = sx - t.halfX;
-        pos[v * 3 + 1] = t.solidSample(ix, iz);
+        pos[v * 3 + 1] = t.solidSample(ix, iz) - (this.lowered?.get(iz * t.resX + ix) ?? 0);
         pos[v * 3 + 2] = sz - t.halfZ;
         // The same central-difference normal at every shared vertex, including LOD seams.
         const dx = t.sample(ix - 1, iz) - t.sample(ix + 1, iz);

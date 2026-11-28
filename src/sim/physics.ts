@@ -74,21 +74,7 @@ export class Physics {
 
   /** 1 m heightfield collider matching Terrain exactly. */
   addTerrain(terrain: Terrain): RAPIER.Collider {
-    const { resX, resZ, sizeX, sizeZ } = terrain;
-    // Rapier stores heights x-major (column-major, rows along z); Terrain is z-major.
-    const h = new Float32Array(resX * resZ);
-    for (let iz = 0; iz < resZ; iz++)
-      for (let ix = 0; ix < resX; ix++) h[ix * resZ + iz] = terrain.solidSample(ix, iz);
-    const desc = this.R.ColliderDesc.heightfield(
-      sizeZ,
-      sizeX,
-      h,
-      { x: sizeX, y: 1, z: sizeZ },
-      this.R.HeightFieldFlags.FIX_INTERNAL_EDGES,
-    )
-      .setFriction(0.8)
-      .setCollisionGroups(groups(Groups.TERRAIN, 0xffff));
-    this.terrainCollider = this.world.createCollider(desc);
+    this.terrainCollider = this.heightfield(terrain);
     // Fine ruts and humps sit just above the pushed-down 1 m cells they replace, and
     // report the terrain's surface type like the heightfield does.
     for (const patch of terrain.detail) {
@@ -159,6 +145,53 @@ export class Physics {
     const c = this.world.createCollider(
       this.R.ColliderDesc.convexHull(rock.vertices)!
         .setTranslation(rock.x, rock.y, rock.z)
+        .setFriction(friction)
+        .setCollisionGroups(groups(Groups.STATIC, 0xffff)),
+    );
+    this.colliderSurface.set(c.handle, surface);
+    return c;
+  }
+
+  /** The ground's heightfield collider, from the terrain's samples as they are now. */
+  private heightfield(terrain: Terrain, lowered?: ReadonlyMap<number, number>): RAPIER.Collider {
+    const { resX, resZ, sizeX, sizeZ } = terrain;
+    // Rapier stores heights x-major (column-major, rows along z); Terrain is z-major.
+    const h = new Float32Array(resX * resZ);
+    for (let iz = 0; iz < resZ; iz++)
+      for (let ix = 0; ix < resX; ix++)
+        h[ix * resZ + iz] = terrain.solidSample(ix, iz) - (lowered?.get(iz * resX + ix) ?? 0);
+    const desc = this.R.ColliderDesc.heightfield(
+      sizeZ,
+      sizeX,
+      h,
+      { x: sizeX, y: 1, z: sizeZ },
+      this.R.HeightFieldFlags.FIX_INTERNAL_EDGES,
+    )
+      .setFriction(0.8)
+      .setCollisionGroups(groups(Groups.TERRAIN, 0xffff));
+    return this.world.createCollider(desc);
+  }
+
+  /**
+   * Remake the ground's heightfield with some samples cut deeper than the terrain's own
+   * (index → metres: a washout's floor, v2.43). The terrain itself, shared with anything
+   * else built on the same world, is left as it is, and so is the fine detail on top.
+   */
+  replaceTerrain(terrain: Terrain, lowered: ReadonlyMap<number, number>): RAPIER.Collider {
+    if (this.terrainCollider) this.world.removeCollider(this.terrainCollider, true);
+    this.terrainCollider = this.heightfield(terrain, lowered);
+    return this.terrainCollider;
+  }
+
+  /** A triangle mesh of world-space points (a washout's dug floor). */
+  addStaticMesh(
+    points: Float32Array,
+    indices: Uint32Array,
+    surface: SurfaceId,
+    friction = 0.8,
+  ): RAPIER.Collider {
+    const c = this.world.createCollider(
+      this.R.ColliderDesc.trimesh(points, indices, this.R.TriMeshFlags.FIX_INTERNAL_EDGES)
         .setFriction(friction)
         .setCollisionGroups(groups(Groups.STATIC, 0xffff)),
     );
