@@ -120,6 +120,7 @@ export class WaterMesh {
           flow: [] as number[],
           rise: [] as number[],
           shallows: [] as number[],
+          clear: [] as number[],
         };
         const puddle = {
           pos: [] as number[],
@@ -127,6 +128,7 @@ export class WaterMesh {
           flow: [] as number[],
           rise: [] as number[],
           shallows: [] as number[],
+          clear: [] as number[],
         };
         for (let iz = tz * TILE; iz < (tz + 1) * TILE; iz++)
           for (let ix = tx * TILE; ix < (tx + 1) * TILE; ix++) {
@@ -167,6 +169,7 @@ export class WaterMesh {
               out.flow.push(...(isPuddle ? still : flowAt(i)));
               out.rise.push(isPuddle ? 0 : (riseShare?.[i] ?? 0));
               out.shallows.push(clear ? shallowsOf(here, depths) : 0);
+              out.clear.push(clear ? 1 : 0);
             };
             const p00 = [x0, w00, z0];
             const p10 = [x0 + 1, w10, z0];
@@ -206,7 +209,7 @@ export class WaterMesh {
   }
 
   private addMesh(
-    m: { pos: number[]; col: number[]; flow: number[]; rise: number[]; shallows: number[] },
+    m: { pos: number[]; col: number[]; flow: number[]; rise: number[]; shallows: number[]; clear: number[] },
     material: THREE.Material,
   ): void {
     if (m.pos.length === 0) return;
@@ -216,6 +219,7 @@ export class WaterMesh {
     geo.setAttribute('waterFlow', new THREE.Float32BufferAttribute(m.flow, 2));
     geo.setAttribute('waterRiseShare', new THREE.Float32BufferAttribute(m.rise, 1));
     geo.setAttribute('waterShallows', new THREE.Float32BufferAttribute(m.shallows, 1));
+    geo.setAttribute('waterClear', new THREE.Float32BufferAttribute(m.clear, 1));
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
     // Room for the water to rise in a storm.
@@ -248,8 +252,8 @@ export class WaterMesh {
       shader.uniforms.waterFlowScale = this.flowScale;
       Object.assign(shader.uniforms, this.sky);
       shader.vertexShader =
-        `attribute vec2 waterFlow; attribute float waterRiseShare; attribute float waterShallows; uniform float waterRise; uniform float waterFlowScale;
-        varying vec3 vWaterPosition; varying vec2 vWaterFlow; varying float vWaterSilt; varying float vWaterShallows;\n${shader.vertexShader}`.replace(
+        `attribute vec2 waterFlow; attribute float waterRiseShare; attribute float waterShallows; attribute float waterClear; uniform float waterRise; uniform float waterFlowScale;
+        varying vec3 vWaterPosition; varying vec2 vWaterFlow; varying float vWaterSilt; varying float vWaterShallows; varying float vWaterGlassy;\n${shader.vertexShader}`.replace(
           '#include <begin_vertex>',
           `#include <begin_vertex>
           // A storm raises each creek by its share, runs it faster and muddies it.
@@ -258,10 +262,12 @@ export class WaterMesh {
           vWaterFlow = waterFlow * (1.0 + (waterFlowScale - 1.0) * waterRiseShare);
           vWaterSilt = min(1.0, waterRise * waterRiseShare / ${clearWater.siltedAt.toFixed(2)});
           // Clear shallows (0 elsewhere). Floodwater is neither clear nor shallow.
-          vWaterShallows = waterShallows * (1.0 - vWaterSilt);`,
+          vWaterShallows = waterShallows * (1.0 - vWaterSilt);
+          // Clear deep water (v2.46): glassy beside the broken water over the shallows.
+          vWaterGlassy = waterClear * (1.0 - waterShallows) * (1.0 - vWaterSilt);`,
         );
       shader.fragmentShader =
-        `uniform float waterTime; varying vec3 vWaterPosition; varying vec2 vWaterFlow; varying float vWaterSilt; varying float vWaterShallows;
+        `uniform float waterTime; varying vec3 vWaterPosition; varying vec2 vWaterFlow; varying float vWaterSilt; varying float vWaterShallows; varying float vWaterGlassy;
         // Ripples carried downstream: two copies of the pattern slide with the current,
         // each restarting while the other is in full view, so they never stretch.
         vec2 waterWaves(vec2 p) {
@@ -308,7 +314,8 @@ export class WaterMesh {
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.8, 0.76), flecks * min(1.0, flowSpeed * 0.35) * 0.3);
           // Clear water running shallow over a bar breaks up: finer, brighter flecks and a
           // busier surface, where the deep water beside it lies smooth and dark.
-          float riffle = vWaterShallows * min(1.0, flowSpeed * 2.5);
+          // (v2.46: broken even where the current is slack, as water over a bar always is.)
+          float riffle = vWaterShallows * max(0.6, min(1.0, flowSpeed * 2.5));
           float broken = mix(waterBroken(flowA, flowDir), waterBroken(flowB, flowDir), flowBlend);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.92, 0.9), broken * riffle * 0.55);
         `,
@@ -317,7 +324,7 @@ export class WaterMesh {
             '#include <normal_fragment_maps>',
             `
           #include <normal_fragment_maps>
-          vec2 wave = mix(waterWaves(flowA), waterWaves(flowB), flowBlend) * (1.0 + flowSpeed * 0.5 + riffle * 1.5);
+          vec2 wave = mix(waterWaves(flowA), waterWaves(flowB), flowBlend) * (1.0 + flowSpeed * 0.5 + riffle * 2.5) * (1.0 - 0.75 * vWaterGlassy);
           normal = normalize(normal + mat3(viewMatrix) * vec3(wave.x, 0.0, wave.y));
         `,
           )
@@ -342,6 +349,15 @@ export class WaterMesh {
           float fresnel = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 3.0);
           // Clear shallows mirror less of the sky and let the bed show through.
           outgoingLight = mix(outgoingLight, vec3(0.39, 0.51, 0.52), fresnel * 0.35 * (1.0 - 0.6 * vWaterShallows));
+          // The broken water's white flecks, laid on after the light (v2.46): from a driver's seat
+          // the water is seen so low that the sky's reflection drowned them, and the shallow line
+          // could not be traced across. Lit as the sky is, so they dim with the evening and the rain.
+          vec3 foamLight = clamp(waterSkyHorizon * 1.1 + 0.06, 0.0, 1.0);
+          // A pale cast over the whole strip as well as the flecks, so it still reads where the
+          // flecks are too fine to see, far off or in the rain.
+          outgoingLight = mix(outgoingLight, foamLight, riffle * (0.16 + broken * 0.45) * (0.45 + 0.55 * fresnel));
+          // Over the shallows the surface is too broken to mirror the sky: the bed's own colour shows.
+          outgoingLight = mix(outgoingLight, diffuseColor.rgb * 0.75, vWaterShallows * fresnel * 0.35);
           diffuseColor.a = mix(0.68 + fresnel * 0.29, 0.34 + fresnel * 0.3, vWaterShallows);
           // Muddy floodwater hides the bed (v2.32): a risen creek cannot be read by its bottom.
           diffuseColor.a = mix(diffuseColor.a, 0.95, vWaterSilt * 0.85);
@@ -349,6 +365,6 @@ export class WaterMesh {
         `,
           );
     };
-    return patchFog(material, offset ? 'flowing-water-v5' : 'puddle-water-v5');
+    return patchFog(material, offset ? 'flowing-water-v6' : 'puddle-water-v6');
   }
 }
