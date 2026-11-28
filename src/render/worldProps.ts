@@ -602,30 +602,21 @@ export class WorldProps {
     // Staircase ledges and chamfered trail rocks share their collision dimensions.
     const rand = mulberry32(99);
     for (const box of world.features.boxes) {
+      // Washout lips are drawn worn, by WashoutView (render/washouts.ts).
+      if (box.kind === 'gullyLip') continue;
       b.push()
         .translate(box.x, box.y, box.z)
         .rotate(0, box.yaw, 0)
         .rotate(0, 0, box.roll ?? 0);
-      if (box.kind === 'ledge') {
-        const c = pal('rock')
-          .clone()
-          .lerp(pal('rockDark'), rand() * 0.5);
-        if (box.bevel) {
-          const shape = rockShape(box.hx, box.hy, box.hz, box.bevel);
-          const v = (i: number) => new THREE.Vector3().fromArray(shape.vertices, i * 3);
-          for (let i = 0; i < shape.indices.length; i += 3)
-            b.tri(v(shape.indices[i]), v(shape.indices[i + 1]), v(shape.indices[i + 2]), c);
-        } else b.box(box.hx * 2, box.hy * 2, box.hz * 2, c, [3, 1, 1]);
-      } else {
-        b.box(
-          box.hx * 2,
-          box.hy * 2,
-          box.hz * 2,
-          pal('dirtDark')
-            .clone()
-            .lerp(pal('mud'), rand() * 0.4),
-        );
-      }
+      const c = pal('rock')
+        .clone()
+        .lerp(pal('rockDark'), rand() * 0.5);
+      if (box.bevel) {
+        const shape = rockShape(box.hx, box.hy, box.hz, box.bevel);
+        const v = (i: number) => new THREE.Vector3().fromArray(shape.vertices, i * 3);
+        for (let i = 0; i < shape.indices.length; i += 3)
+          b.tri(v(shape.indices[i]), v(shape.indices[i + 1]), v(shape.indices[i + 2]), c);
+      } else b.box(box.hx * 2, box.hy * 2, box.hz * 2, c, [3, 1, 1]);
       b.pop();
     }
     // Trail granite: the collider is the convex hull of exactly these vertices.

@@ -44,6 +44,30 @@ export interface GullyInfo {
   dirZ: number;
   /** Bottom height of the trench at its centre. */
   bottom: number;
+  /**
+   * The lengths of trench with sheer lips, end to end along the gully (v2.40): their edges
+   * wear as cars use them (src/sim/world/washoutWear.ts).
+   */
+  segments: GullySegment[];
+}
+
+/** One length of a washout's lips and floor, between `a0` and `a1` metres along it. */
+export interface GullySegment {
+  a0: number;
+  a1: number;
+  /**
+   * Ground height before the cut, at the start and end of the segment, for the lip on each
+   * side (index 0: the -1 side, 1: the +1 side), at each of `LIP_STEPS` back from the gap
+   * (src/sim/world/washoutShape.ts): [end][side][step].
+   */
+  tops: [number[][], number[][]];
+  /**
+   * Ground height before the cut at the gap's two edges, at the start and end of the segment
+   * ([end][side]): the floor, a washout's depth below, follows the ground's fall along it.
+   */
+  edges: [[number, number], [number, number]];
+  /** The floor here can be dug into a hole at the foot of a lip. */
+  scourable: boolean;
 }
 
 export interface StaticLog {

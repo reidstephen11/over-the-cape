@@ -15,6 +15,7 @@ import { damageTuning } from '../../data/damage';
 import { floodTuning } from '../../data/tools';
 import { carriedKg, type PackWeights } from '../../data/packing';
 import type { ChurnMap } from '../world/churn';
+import type { WashoutWear } from '../world/washoutWear';
 import { Groups, groups, type Physics } from '../physics';
 import type { VehicleInput } from '../input/vehicleInput';
 import {
@@ -118,6 +119,8 @@ export interface VehicleEnv {
   waterLevelOffset: number;
   /** Churned-up clay and mud, worse where wheels have spun (absent: none). */
   churn?: ChurnMap;
+  /** The washouts' edges, worn by wheels rolling over them and dug by wheels spinning at them. */
+  washouts?: WashoutWear;
   /**
    * Where wheels have pressed the ground into ruts, for a level that wants them felt (4WD
    * Simulator v0.31; absent: none, and the car drives as it always has). See `rutFeel`.
@@ -251,6 +254,8 @@ export class Vehicle {
   private caps = [0, 0, 0, 0];
   private requests = [0, 0, 0, 0];
   private preload = [0, 0, 0, 0];
+  /** The collider each wheel stands on (its handle, -1 in the air). */
+  private readonly groundHandle = [-1, -1, -1, -1];
   /** How deep a rut each wheel sits in (m), and the sideways pull back into it (N, + = right). */
   private wheelRut = [0, 0, 0, 0];
   private rutPull = [0, 0, 0, 0];
@@ -748,6 +753,9 @@ export class Vehicle {
     const running =
       Math.min(1, Math.hypot(this.current.x, this.current.z) / waterLift.creepFlow) *
       (waterLift.standingCreep + (1 - waterLift.standingCreep) * Math.min(1, Math.abs(this.speed) / 1.5));
+    // The way the car is driving, for the wheels working a washout's edges.
+    const washoutHeading = this.forward();
+    const driveSign = this.drivetrain.gear < 0 ? -1 : 1;
     for (let i = 0; i < 4; i++) {
       const w = this.wheels[i];
       const churn = this.env.churn;
@@ -755,6 +763,18 @@ export class Vehicle {
         const p = w.contactPoint;
         churn.work(p.x, p.z, w.surface, w.spin, this.speed, this.env.wetness, dt);
       }
+      if (this.env.washouts && w.contact && this.groundHandle[i] >= 0)
+        this.env.washouts.work(
+          this.groundHandle[i],
+          w.contactPoint.x,
+          w.contactPoint.z,
+          washoutHeading.x * driveSign,
+          washoutHeading.z * driveSign,
+          w.spin,
+          this.speed,
+          this.throttle,
+          dt,
+        );
       const grip =
         surfaceGrip(w.surface, this.env.wetness) *
         tyreGripMultiplier(this.condition, i) *
@@ -1308,12 +1328,10 @@ export class Vehicle {
         w.contactPoint.y = cp.y;
         w.contactPoint.z = cp.z;
       }
+      const ground = w.contact ? c.wheelGroundObject(i) : null;
+      this.groundHandle[i] = ground ? ground.handle : -1;
       if (w.contact) {
-        w.surface = this.physics.surfaceOfCollider(
-          c.wheelGroundObject(i),
-          w.contactPoint.x,
-          w.contactPoint.z,
-        );
+        w.surface = this.physics.surfaceOfCollider(ground, w.contactPoint.x, w.contactPoint.z);
         // Velocity of the chassis at the contact point, sideways component.
         const rx = w.contactPoint.x - com.x;
         const ry = w.contactPoint.y - com.y;
