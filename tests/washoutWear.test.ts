@@ -20,7 +20,7 @@ import { along, drivePath, episodeDay } from './helpers/pathDrive';
 import { telegraphWorld } from './world';
 
 /**
- * Washout edges that wear (v2.40): rolling over a lip, or pushing steadily at its foot, rounds
+ * Washout edges that wear (v2.41): rolling over a lip, or pushing steadily at its foot, rounds
  * it; spinning at it digs a hole at its foot and cuts it back square.
  */
 const world = telegraphWorld();

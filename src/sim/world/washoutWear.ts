@@ -2,7 +2,7 @@ import type { GullyInfo } from './features';
 import { ROUND_RUN, washoutLocal, type LipWear } from './washoutShape';
 
 /**
- * How the washouts' edges have worn over the run (v2.40). A wheel rolling over a lip's edge
+ * How the washouts' edges have worn over the run (v2.41). A wheel rolling over a lip's edge
  * wears it round, so the more an edge is driven the easier it gets; a wheel spinning at a
  * lip, on the floor at its foot or scrabbling on its edge, digs a hole at the foot and cuts
  * the edge back square, so the more it is dug the harder it gets. Kept for the whole run,

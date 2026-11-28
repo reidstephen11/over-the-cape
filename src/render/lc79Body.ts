@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { VehicleTuning } from '../data/vehicle';
 import { LC79_CAB_LIFT } from '../data/lc79';
-import { plankTuning } from '../data/tools';
+import { rackPlank } from '../data/tools';
 import { BodyZone as Z, VehicleBuilder, VehicleMaterial as M } from './vehicleGeometry';
 import { addTroopyInterior } from './troopyInterior';
 import { lc79Colors } from './lc79Paint';
@@ -1299,8 +1299,8 @@ export function buildLc79Plank(index: number): THREE.BufferGeometry {
   const x = index === 0 ? -0.68 : 0.68,
     y = RACK.y + 0.04,
     z = (CAN.front + CAN.back) / 2;
-  const L = plankTuning.length,
-    W = plankTuning.width;
+  const L = rackPlank.length,
+    W = rackPlank.width;
   b.block(x, y, z, W, 0.05, L, board, M.Fabric, Z.Roof);
   for (let i = 0; i < 4; i++)
     b.block(

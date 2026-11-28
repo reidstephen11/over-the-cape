@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { VehicleTuning } from '../data/vehicle';
-import { plankTuning } from '../data/tools';
+import { rackPlank } from '../data/tools';
 import { BodyZone as Z, VehicleBuilder, VehicleMaterial as M } from './vehicleGeometry';
 import { addPerentieInterior } from './perentieInterior';
 import { perentieColors } from './perentiePaint';
@@ -1155,8 +1155,8 @@ export function buildPerentiePlank(index: number): THREE.BufferGeometry {
     x = index === 0 ? -0.36 : 0.36,
     y = TILT_BOARD_Y,
     z = TILT_BOARD_Z,
-    L = plankTuning.length,
-    W = plankTuning.width;
+    L = rackPlank.length,
+    W = rackPlank.width;
   b.block(x, y, z, W, 0.05, L, wood, M.Fabric, Z.Roof);
   for (let i = 0; i < 4; i++)
     b.block(

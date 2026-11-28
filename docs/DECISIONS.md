@@ -3071,7 +3071,50 @@ The brake drum and backing plate are inside each road wheel, centred on its axle
 
 The real ones (the boot strap, the jockey wheel, the chains, the Hilux plank over the spare) are left for a follow-up update so this one stays the wheels alone; they are in `docs/ROADMAP.md`.
 
-## v2.40: washout edges wear
+## v2.40: recovery boards in place of the planks
+
+The owner's request: MaxTrax on every vehicle in place of the two planks, four to a vehicle, laid by default under the front of each tyre with the option of behind each tyre; placing them anywhere is a later upgrade. The spec is [#270](https://github.com/reidstephen11/over-the-cape/issues/270). This update is its first ticket, [#271](https://github.com/reidstephen11/over-the-cape/issues/271): the boards as they are laid and used. The boards drawn on the roof are the next ticket, [#272](https://github.com/reidstephen11/over-the-cape/issues/272).
+
+**Decisions from the grilling** (one question at a time):
+
+- **Three kinds, matched to each vehicle's era.** MaxTrax only came out in 2005.
+  - Every civilian vehicle carries orange MaxTrax-style boards, 1.15 × 0.33 m.
+  - The two 1980s Army vehicles, the Perentie and the Unimog, carry perforated pressed-steel sand channels in olive drab, 1.5 × 0.3 m.
+  - The Camel Trophy Ninety carries aluminium sand ladders, 1.5 m, as the event cars did.
+  - The kinds are in `boardKinds` in `src/data/tools.ts`, and `boardKindOf` says which vehicle carries which.
+- **Placing.** The see-through preview shows one board tucked against each tyre, ahead of all four. Up and down (W/S, or the stick) switch all four between ahead of the tyres and behind them. Left and right (A/D) turn the front wheels on the stopped car, and the front pair turn with them. The old distance and angle nudges are gone, because these boards only work pushed against the tread. Each board's near end is where the tread comes down to the board's top (√(2rt − t²) ahead of the hub, plus 1 cm), so the tyre climbs straight onto it. Confirm drops them, and pick-up and recall work as before.
+- **The washouts stay as they are.**
+  - The southern Telegraph Track's washout (1.3 m across) can be driven round.
+  - The CREB's ridge washout (1.3 m across, 0.5 m deep): the owner went there in test mode and found it "easy to get across from an angle".
+  - A 1.15 m board cannot bridge either, and no longer needs to. The CREB hint, the place note and the Telegraph briefing now say to take them at an angle, or to drop the front wheels in and climb out on the boards. A board tucked against a front tyre down in the trench rests on the floor at one end and the far lip at the other, so it works as a ramp.
+- **Eroding washout edges** (the more an edge is driven, the smoother it gets; the more it is dug at, the harder it gets) were split off to a separate session, at the owner's request.
+
+**The steering is held while parked in a tool mode or the tool menu.** Before, it was set to zero, so the wheels straightened. Now the wheels stay where they were, and while placing boards left and right turn them.
+
+**Board mass.** A real MaxTrax weighs under 4 kg. The game's boards are 15 to 30 kg, so that a tyre on a ray-cast wheel does not flick one away the moment it touches. Grip on a board comes from the timber surface, the same for all three kinds for now. Their sizes and their collision shapes differ.
+
+**Measured:**
+
+- **Where the boards end up.** On flat ground at the Daintree camp, three seconds after dropping, each board was within 2 to 9 cm and 5° of where it was laid. The exception was the Hilux's front right, 14 cm and 12° off, for a reason not yet looked into.
+- **The CREB washout, driven straight on with both diffs locked.** The front wheels drop in and stick. Lay the boards and the car climbs out and carries on.
+- **Without the diff locks** it stays stuck on the boards.
+- **At 30° to 70°, with or without the locks, at 1.4 to 3 m/s.** The scripted driver ended straddling the gap with two diagonal wheels hanging. The owner gets across at an angle by hand; the scripted driver does not, so there is no test of the angled crossing.
+
+**Not yet:** the boards on the vehicle are still drawn as the two old 2.4 m planks, each place standing for a pair of boards, until #272 draws the stacked pairs.
+
+### Tests
+
+**`tests/tools.test.ts`.** The washout tests moved from the high-country test map's gully (1.6 m deep, deeper than any washout in the game) to the CREB's ridge washout, and check:
+
+- the car fails to cross square on, even with both diffs locked;
+- one board goes against each tyre, ahead or behind, with the front pair turning with the steering and the rear pair not;
+- a car with its front wheels down in the gap and both diffs locked climbs out on the boards.
+
+**The scripted crossings.** The helper (`PlankCrossing` in `tests/helpers/drive.ts`) now drives in square. When the front wheels stick at the gap it stops, locks both diffs, lays the boards and climbs out. The CREB stretch test and the Telegraph test use it; the Telegraph short test now crawls in low range at the washout, as the full-episode run already did.
+
+**`tests/startPress.test.ts` and `e2e/m4-tools.spec.ts`** count four boards.
+
+## v2.41: washout edges wear
 
 The owner: the washouts' edges were perfect right angles; "it should work like in real life, the more you drive edges the more smooth they get, the more you erode others, the harder they get to pass". Agreed in two questions: a wheel rolling over an edge rounds it into a slope; a wheel spinning at an edge digs a hole at its foot and cuts it back square; and (second question) a wheel nudging steadily against the foot of an edge without spinning crumbles it slowly, so patience can get a car through a fresh washout without the boards, about a minute of steady quarter throttle at the sand washout.
 

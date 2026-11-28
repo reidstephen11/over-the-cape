@@ -110,7 +110,7 @@ export const telegraphEpisode: EpisodeDef = {
     },
     'the-sand': {
       title: 'The sand',
-      text: 'Soft white sand with whoops in it. Let the tyres down to 18 psi before you start, and keep it moving: high pressures dig in. About halfway a washout is too wide to drive. Stop short, lay the planks across in line with the wheels and crawl over.',
+      text: 'Soft white sand with whoops in it. Let the tyres down to 18 psi before you start, and keep it moving: high pressures dig in. About halfway a washout cuts square across the track: too wide to drive straight at. Go round it, or cross it slowly at an angle so one wheel drops in at a time, with the boards against the tyres to climb out if one sticks.',
     },
     'dulhunty-camp': {
       title: 'Dulhunty River',

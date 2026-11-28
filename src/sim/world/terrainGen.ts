@@ -870,7 +870,7 @@ export function* generateTerrainSteps(map: MapDef): Generator<GenStep, Generated
 
   // --- Washout gullies: trench in the heightfield plus vertical lips ---
   // The lips and the floor between them are solid shapes that wear as cars use them
-  // (washoutWear.ts, v2.40). The heightfield is cut deeper under the floor so a hole dug
+  // (washoutWear.ts, v2.41). The heightfield is cut deeper under the floor so a hole dug
   // at the foot of a lip has room; the floor shape covers it until then.
   const gullies: GullyInfo[] = [];
   const gullyMask = new Uint8Array(n);
