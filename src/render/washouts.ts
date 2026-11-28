@@ -6,7 +6,7 @@ import { patchFog } from './fog';
 import { MeshBuilder } from './lowpoly';
 
 /**
- * The washouts' lips (v2.41), drawn from the same worn shapes the wheels feel
+ * The washouts' lips (v2.42), drawn from the same worn shapes the wheels feel
  * (src/sim/world/washoutShape.ts), and redrawn when the wear changes them.
  */
 export class WashoutView {

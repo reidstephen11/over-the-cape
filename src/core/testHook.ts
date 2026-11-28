@@ -39,7 +39,7 @@ export interface GameHook {
     programs: number;
   };
   heightAt(x: number, z: number): number;
-  /** Round every washout's lips on one side (0 or 1, or both when absent): 0 square .. 1 (v2.41). */
+  /** Round every washout's lips on one side (0 or 1, or both when absent): 0 square .. 1 (v2.42). */
   wearWashouts(round: number, side?: 0 | 1): void;
   teleport(x: number, z: number, headingDeg: number): void;
   teleportPoi(id: string): void;

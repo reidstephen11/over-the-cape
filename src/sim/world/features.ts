@@ -46,7 +46,7 @@ export interface GullyInfo {
   /** Bottom height of the trench at its centre. */
   bottom: number;
   /**
-   * The lengths of trench with sheer lips, end to end along the gully (v2.41): their edges
+   * The lengths of trench with sheer lips, end to end along the gully (v2.42): their edges
    * wear as cars use them (src/sim/world/washoutWear.ts).
    */
   segments: GullySegment[];

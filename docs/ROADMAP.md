@@ -18,6 +18,17 @@ The v2.39 reviewer, looking at renders made for the wheels, found these in parts
 - **The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
+# Vehicle faults found in the v2.41 review
+
+Seen in renders made for the stowed boards, in parts that update did not touch:
+
+- The roof spare overlaps the rack's rear right corner on the MQ Patrol, the 60 Series and the Range Rover (a rack bar crosses its tread).
+- The Unimog's rack feet stand on the canvas tilt; its side spare lies partly against the canvas; a step frame passes in front of a side box.
+- The Troop Carrier's roof spare straps are square loops wider than the tyre.
+- The LC79's spare clamp bar has no post at either end.
+- The Perentie's rack has a lengthwise bar on the left only.
+- The stowed boards go and come back a pair at a time (three carried shows four).
+
 # The Telegraph Track (Episode 2)
 
 The owner asked for a second level, shorter and harder than the CREB. It is built in three stages from `docs/PLAN-telegraph.md`: stage 1 (the level, playable end to end) in v1.96; stage 2 in v1.99; stage 3 (the Dulhunty gauging station side trip and thicker creek forest) in v2.00, built before the owner's play test, so polish from that test is still to come.
@@ -95,4 +106,4 @@ Episode 4 (the Frenchmans diesel delivery with a trailer) was removed in v0.73. 
 
 - **Body clearance through full suspension travel.** v1.65 removes the ute crossmember, MQ inner trim and Range Rover load-floor/seat intersections at moderate articulation, with tyre-volume regression checks. Before adding unsprung axle bodies, check every vehicle’s full-bump and full-steering envelope and tune body clearance and travel together; shortening the ute’s travel alone stopped its knoll rock climb. v1.78 measured one case with rays through the tyres: at full lock the front tyres meet the shared suspension's drawn front dampers and their mount struts (`chassis-suspension-mounts`, `damper-0/1` in `src/render/vehicleSuspension.ts`) on the Hilux, the HJ60 and the SR5 Xtra Cab alike. The Xtra Cab's own body is clear at full bump and full lock (`tests/xtracab.test.ts`); the dampers' place is shared by every leaf-sprung vehicle.
 
-- **Washout wear, follow-ups (v2.41).** (1) **The hole at the foot of a spun-at edge** (agreed with the owner, not built): the first time an edge is dug, rebuild the ground's heightfield cut deeper in that washout's gap (`Physics.addTerrain`), and lay a finer floor solid over the gap with the hole in it, remade as it deepens. Draw it too (the ground's own mesh would still show the old floor). Check the recovery-board tests after; they are sensitive to any change at the washouts (`docs/DECISIONS.md`, v2.41). (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square.
+- **Washout wear, follow-ups (v2.42).** (1) **The hole at the foot of a spun-at edge** (agreed with the owner, not built): the first time an edge is dug, rebuild the ground's heightfield cut deeper in that washout's gap (`Physics.addTerrain`), and lay a finer floor solid over the gap with the hole in it, remade as it deepens. Draw it too (the ground's own mesh would still show the old floor). Check the recovery-board tests after; they are sensitive to any change at the washouts (`docs/DECISIONS.md`, v2.42). (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square.

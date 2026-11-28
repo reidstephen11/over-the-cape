@@ -2,7 +2,7 @@ import type { GullyInfo } from './features';
 import { ROUND_RUN, washoutLocal } from './washoutShape';
 
 /**
- * How the washouts' edges have worn over the run (v2.41). A wheel rolling over a lip's edge,
+ * How the washouts' edges have worn over the run (v2.42). A wheel rolling over a lip's edge,
  * or pushing steadily against it without spinning, wears it round, so the more an edge is
  * driven the easier it gets. A wheel spinning at a lip, on the floor at its foot or scrabbling
  * on its edge, cuts it back square, so an edge you spin at gets harder again. Kept for the

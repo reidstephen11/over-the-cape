@@ -152,7 +152,7 @@ export class Simulation {
    * Simulator v0.31, `EpisodeDef.feltRuts`). Unset, as in Over the Cape, the vehicles feel none.
    */
   ruts: RutField | undefined;
-  /** How the washouts' edges have worn over the run (v2.41), kept through restarts from camp. */
+  /** How the washouts' edges have worn over the run (v2.42), kept through restarts from camp. */
   readonly washouts: WashoutWear;
   /** The washouts' lip colliders, by "gully,box". */
   private readonly washoutColliders = new Map<string, RAPIER.Collider[]>();

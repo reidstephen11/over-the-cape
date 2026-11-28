@@ -1,7 +1,7 @@
 import type { GullyInfo, GullySegment } from './features';
 
 /**
- * The shape of a washout's lips as they wear (v2.41). Each lip starts as the box it has always
+ * The shape of a washout's lips as they wear (v2.42). Each lip starts as the box it has always
  * been; cars driving its edge round it off into a slope, and wheels spinning at it cut it
  * back square. The rounded outline is shared by the colliders and the drawing, so the wheels
  * feel the shape you see.

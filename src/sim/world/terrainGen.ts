@@ -869,7 +869,7 @@ export function* generateTerrainSteps(map: MapDef): Generator<GenStep, Generated
   for (const [i, dip] of bogDip) heights[i] -= dip;
 
   // --- Washout gullies: trench in the heightfield plus vertical lips ---
-  // The lips wear as cars use them (washoutWear.ts, v2.41).
+  // The lips wear as cars use them (washoutWear.ts, v2.42).
   const gullies: GullyInfo[] = [];
   const gullyMask = new Uint8Array(n);
   for (const g of map.gullies) {
