@@ -3266,3 +3266,33 @@ The second half of the owner's request ("the more you erode others, the harder t
 **Tools.** `window.__game.wearWashouts(round, side?, scour?)` and `scripts/shoot.ts`'s `wash:round[,side[,scour]]` (side -1 for both) dig the holes too.
 
 **Looked at.** The sand washout at 11 am, both sides dug in full, from along the trench and from above: the floor sinks into a dark V towards each wall, and the trench's ends and the lips are as they were. The drawn floor is plain where it was textured, and the old puddle still draws at its own level over the cut; both are in the roadmap if they bother the owner.
+
+## v2.46: the shallow line shows in the water
+
+The playtest of the readable crossings (v2.41) found that the wheel tracks show where to leave the water but not how to get there. From the cab, a continuous shallow line could not be traced at Nolans Brook, Canal Creek or the Daintree. The owner chose the answer: show the line with rippled water over the shallows and glassy water over the deep, with no new signs, markers or hints.
+
+**Why it did not show.** Clear shallows already broke into ripples and showed the bed (v2.25, v2.32, v2.34), but only in the water's own colour. From a driver's seat the water is seen so low that most of what reaches the eye is the sky's reflection, which drowned the colour. Photographed from the cab before the change, all three crossings read as one even grey sheet, with the ripple banding the same over deep and shallow water.
+
+**What changed** (`src/render/water.ts`, the water shader). Each vertex now knows whether its water is clear (a new attribute), so deep clear water can be told from ordinary water.
+
+- **Deep clear water is glassy:** its ripples are cut to a quarter.
+- **The water over a shallow bar is broken:**
+  - its ripples are 2.5 times as busy where they were 1.5;
+  - it breaks even where the current is slack, at no less than 60% of full;
+  - its white flecks and a pale cast over the whole strip are laid on after the lighting, so the sky's reflection does not drown them;
+  - they are lit as the sky is, so they dim with the evening and the rain.
+- **Over the shallows the surface mirrors less**, and the bed's colour shows through.
+- A storm's rise still muddies it all and hides the line, as v2.32 made it.
+
+**Looked at.** Photographs before and after:
+
+- from the cab at Nolans Brook at noon and at 4:30 pm, at Canal Creek at noon, and at the Daintree from its new dry-bank start;
+- Nolans Brook from above and from low on the near bank.
+
+After the change, from low on the bank, the shoal at Nolans reads as a pale strip of broken water from the right bank across to the exit, with the pool around the drowned HiLux dark and smooth beside it. At 4:30 pm in the rain it is fainter but still there. From the cab the strip shows past the bonnet on the right, partly behind the right windscreen pillar and the sign. Seeing it means looking right, which is the first turn the playtest got wrong.
+
+**To check** in the next playtest: whether the strip can be traced bank to bank before moving, at each crossing, and at noon and 4:30 pm.
+
+### Tests
+
+`tests/readableNolans.test.ts`, `tests/readableCreb.test.ts` and `tests/readableCreek.test.ts` pass. The screenshot script compiled the new shader with no errors.
