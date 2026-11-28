@@ -3297,9 +3297,9 @@ After the change, from low on the bank, the shoal at Nolans reads as a pale stri
 
 `tests/readableNolans.test.ts`, `tests/readableCreb.test.ts` and `tests/readableCreek.test.ts` pass. The screenshot script compiled the new shader with no errors.
 
-### After v2.46: the deploys since v2.40 were blocked
+### After v2.46: the deploy runs since v2.40 were red
 
-The deploy workflow runs the unit tests before publishing, and it failed for every update from v2.40 to v2.46. So the site stayed on v2.39 while the boards, the test-mode jumps and the water line waited on `main`. The tests that failed changed as fixes went in:
+The deploy workflow runs the unit tests alongside the build, and every run from v2.40 to v2.46 ended in failure because a test shard failed. The site was not held back: the Deploy job waits only for Build, so each update was published (checked: the live bundle carries v2.46). This note first said the site had stayed on v2.39; the washout session pointed out the mistake. The tests that failed changed as fixes went in:
 
 - v2.40's run failed on the rack display test, the wet CREB ridge leg and the Telegraph full run. v2.43 fixed those.
 - Since v2.42 and v2.45 (the washouts' worn edges and holes), the two scripted Telegraph drives that climbed out of the sand washout on the boards have failed. Getting out of a sheer washout on the boards is hit and miss in the sim: v2.45 found it worked from one exact spot only.
