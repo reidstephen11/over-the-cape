@@ -68,11 +68,15 @@ describe('the Telegraph Track on the right line', () => {
       );
 
   it(
-    'bridges the washout on the sand with the planks, and stops at it without them',
+    'climbs out of the washout on the sand on the recovery boards, and stops at it without them',
     async () => {
       const path = along(world, [['the-sand', 130, 175]]);
-      expect((await drivePath(world, path, { psi: 18, day: dry, planks: washout })).done).toBe(true);
-      expect((await drivePath(world, path, { psi: 18, day: dry })).done).toBe(false);
+      // In low range at the washout, as a player takes it.
+      const crawlNear: [number, number, number][] = [[washout.x, washout.z, 14]];
+      expect((await drivePath(world, path, { psi: 18, day: dry, planks: washout, crawlNear })).done).toBe(
+        true,
+      );
+      expect((await drivePath(world, path, { psi: 18, day: dry, crawlNear })).done).toBe(false);
     },
     SLOW,
   );

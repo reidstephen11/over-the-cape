@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { VehicleTuning } from '../data/vehicle';
-import { plankTuning } from '../data/tools';
+import { rackPlank } from '../data/tools';
 import { BodyZone as Z, VehicleBuilder, VehicleMaterial as M } from './vehicleGeometry';
 import { xtracabColors } from './xtracabPaint';
 import { extrudeX, extrudeZ, frontPane, inset, rounded, sidePane, sideShape, type Vtx } from './bodyShapes';
@@ -978,8 +978,8 @@ export function buildXtracabWheel(tuning: VehicleTuning): THREE.BufferGeometry {
 export function buildXtracabPlank(index: number): THREE.BufferGeometry {
   const b = new VehicleBuilder();
   const wood = new THREE.Color('#A9824F');
-  const L = plankTuning.length,
-    W = plankTuning.width,
+  const L = rackPlank.length,
+    W = rackPlank.width,
     T = 0.05;
   const x = -0.3;
   const z0 = BED.front + 0.05,

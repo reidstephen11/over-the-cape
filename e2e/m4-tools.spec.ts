@@ -46,7 +46,7 @@ test('M4: winch, planks, jack, flooding, dirt and dents', async ({ page }) => {
   await shot(page, 'M4', 'winch-pulled-up-big-red');
   await page.keyboard.press('KeyE');
 
-  // --- Planks at the foot of Big Red ---
+  // --- Recovery boards at the foot of Big Red ---
   await page.evaluate(() => window.__game!.teleport(9, 1279, 325));
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => window.__game!.tool('planks'))).toBe(true);
@@ -54,7 +54,7 @@ test('M4: winch, planks, jack, flooding, dirt and dents', async ({ page }) => {
   await shot(page, 'M4', 'plank-preview');
   await page.evaluate(() => window.__game!.tool('confirm'));
   await waitSim(page, 1.5);
-  expect((await vstate(page)).planks.placed.length).toBe(2);
+  expect((await vstate(page)).planks.placed.length).toBe(4);
   const pp = await page.evaluate(() => window.__game!.vehicle());
   await page.evaluate((p) => window.__game!.setCamera(p.x + 8, p.y + 6, p.z + 6, p.x, p.y, p.z - 4), pp);
   await page.waitForTimeout(1000);
@@ -105,7 +105,7 @@ test('M4: winch, planks, jack, flooding, dirt and dents', async ({ page }) => {
   await page.waitForTimeout(1500);
   const back = await vstate(page);
   expect(back.flood.stalled).toBe(false);
-  expect(back.planks.carried).toBe(2);
+  expect(back.planks.carried).toBe(4);
   await shot(page, 'M4', 'back-at-camp-dirty');
   expect(errors).toEqual([]);
 });

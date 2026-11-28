@@ -131,7 +131,7 @@ export const crebEpisode: EpisodeDef = {
     },
     'ridge-washout': {
       title: 'Washout',
-      text: 'Water running off the range in the wet has cut a channel across the track, too wide and deep to drive over. Stop short of it, lay the planks across the gap in line with the wheels, and crawl over them in low range. Once you are well past, Recall planks in the tool menu puts them back on the roof rack.',
+      text: 'Water running off the range in the wet has cut a channel across the track, too wide and deep to drive straight over. Come at it on an angle in low range and crawl, so one wheel drops in at a time while the other three carry the car. If a wheel sticks in the bottom, lay the recovery boards against the tyres and climb out on them. Once you are well past, Recall recovery boards in the tool menu puts them back on the car.',
     },
     'rossville-pinch': {
       title: 'Rossville pinch',
