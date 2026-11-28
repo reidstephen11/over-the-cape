@@ -212,9 +212,10 @@ export const stretchTracks: Record<string, Partial<TrackDef>> = {
 };
 
 /**
- * A washout across the ridge, too wide to drive across without the planks. Half a metre deep
- * with sheer sides: deeper than the wheels' radius for every vehicle but the Unimog, whose big
- * wheels climb out of it (and whose weight shoves a plank aside).
+ * A washout across the ridge, too wide to drive straight across. Half a metre deep with sheer
+ * sides: deeper than the wheels' radius for every vehicle but the Unimog, whose big wheels climb
+ * out of it. Taken at an angle, one wheel drops in at a time while the other three carry the
+ * car, and it can be crossed (the owner, v2.40; the 2.4 m planks that bridged it are gone).
  */
 export const crebWashout: GullyDef = {
   id: 'ridge-washout',
@@ -474,7 +475,7 @@ export const stretchPois: PoiDef[] = [
     x: crebWashout.x,
     z: crebWashout.z,
     radius: 22,
-    note: 'Cut across the track by the wet; bridge it with the planks',
+    note: 'Cut across the track by the wet; cross it at an angle, one wheel at a time',
   },
   {
     id: 'roaring-meg-ledge',

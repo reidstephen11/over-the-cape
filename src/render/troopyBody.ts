@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { VehicleTuning } from '../data/vehicle';
-import { plankTuning } from '../data/tools';
+import { rackPlank } from '../data/tools';
 import { BodyZone as Z, VehicleBuilder, VehicleMaterial as M } from './vehicleGeometry';
 import { addTroopyInterior, type SeventyCabFit } from './troopyInterior';
 import { vehicles } from '../data/vehicles';
@@ -1386,8 +1386,8 @@ export function buildTroopyPlank(index: number): THREE.BufferGeometry {
   const x = index === 0 ? -0.6 : 0.6,
     y = RACK.y + 0.04,
     z = (RACK.front + RACK.back) / 2;
-  const L = plankTuning.length,
-    W = plankTuning.width;
+  const L = rackPlank.length,
+    W = rackPlank.width;
   b.block(x, y, z, W, 0.05, L, wood, M.Fabric, Z.Roof);
   for (let i = 0; i < 4; i++)
     b.block(

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type { VehicleTuning } from '../data/vehicle';
-import { plankTuning } from '../data/tools';
+import { rackPlank } from '../data/tools';
 import { BodyZone as Z, VehicleBuilder, VehicleMaterial as M } from './vehicleGeometry';
 import { addHiluxInterior } from './hiluxInterior';
 import { hiluxColors } from './hiluxPaint';
@@ -1378,8 +1378,8 @@ export function buildHiluxPlank(index: number): THREE.BufferGeometry {
   const x = index === 0 ? -0.36 : 0.36,
     y = RACK_TOP + 0.05,
     z = 1.36;
-  const L = plankTuning.length,
-    W = plankTuning.width;
+  const L = rackPlank.length,
+    W = rackPlank.width;
   b.block(x, y, z, W, 0.05, L, wood, M.Fabric, Z.Roof);
   for (let i = 0; i < 4; i++)
     b.block(

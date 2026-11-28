@@ -129,7 +129,7 @@ describe('the CREB, stretch by stretch', () => {
     expect(fastCuts).toBeLessThanOrEqual(2);
   }, 600_000);
 
-  it('cuts a washout across the ridge that stops a vehicle without the planks and not with them, but not the Unimog', async () => {
+  it('cuts a washout across the ridge that stops a vehicle without the recovery boards and not with them, but not the Unimog', async () => {
     // Square across the track.
     const ridge = trackOf('creb-ridge');
     const at = trailProgress(ridge, crebWashout.x, crebWashout.z);
@@ -141,12 +141,12 @@ describe('the CREB, stretch by stretch', () => {
       });
       expect(without.done, tuning.name).toBe(false);
       expect(without.remaining, tuning.name).toBeGreaterThan(18);
-      const bridged = await stretch('creb-ridge', at.along - 20, at.along + 20, 'crawl', tuning, {
+      const boarded = await stretch('creb-ridge', at.along - 20, at.along + 20, 'crawl', tuning, {
         limit: 90,
         planks: crebWashout,
       });
-      expect(bridged.done, tuning.name).toBe(true);
-      expect(bridged.tilt, tuning.name).toBeLessThan(30);
+      expect(boarded.done, tuning.name).toBe(true);
+      expect(boarded.tilt, tuning.name).toBeLessThan(30);
     }
     // The Unimog's big wheels climb out of it.
     const unimog = await stretch('creb-ridge', at.along - 20, at.along + 20, 'crawl', unimogTuning, {
