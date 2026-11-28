@@ -3113,3 +3113,64 @@ The owner's request: MaxTrax on every vehicle in place of the two planks, four t
 **The scripted crossings.** The helper (`PlankCrossing` in `tests/helpers/drive.ts`) now drives in square. When the front wheels stick at the gap it stops, locks both diffs, lays the boards and climbs out. The CREB stretch test and the Telegraph test use it; the Telegraph short test now crawls in low range at the washout, as the full-episode run already did.
 
 **`tests/startPress.test.ts` and `e2e/m4-tools.spec.ts`** count four boards.
+
+## v2.41: the recovery boards on the vehicles
+
+The second ticket of [#270](https://github.com/reidstephen11/over-the-cape/issues/270), [#272](https://github.com/reidstephen11/over-the-cape/issues/272). Each vehicle's two plank places now hold a stacked pair of its own kind of board, as the owner chose in the grilling. Every pair is drawn by one shared function, `buildStowedPair` in the new `src/render/stowedBoards.ts`, from the same drawing as the boards laid on the ground (`drawBoard` in `src/render/boards.ts`).
+
+- **MaxTrax-style pairs.** They stand on two black mounting rails, 35 × 20 mm, running lengthwise under the boards. The rails cross the rack's bars or slats where the planks were strapped, so a pair shorter than the bars' spacing still sits on them. Two pins go up through both boards' handle slots, 0.38 m either side of the middle, from a cross bar on the rails. Each pin has a black knob on top.
+- **Steel channels and sand ladders.** These are strapped to the rails with two straps each.
+- **On a floor** (the 40 ute's tray, the Xtracab's bed) the boards lie on it, with a small plate under each pin.
+- **The laid MaxTrax-style board** now has its two handle slots where the 80 Series' stowed boards have theirs, 0.38 m either side of the middle.
+- **The Camel Trophy's sand ladders** are now the size and shape of the plates drawn on its rack: 1.84 × 0.24 m, perforated, with a rail down each edge. The rung ladder drawn in v2.40 matched nothing on the car.
+
+**Where each part is and which way it faces:**
+
+| Vehicle                | Pairs (centre x; along the vehicle)                                               | On                                                                | What holds them                        |
+| ---------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------- |
+| 80 Series              | unchanged: its own two pairs on the rack                                          | rack slats                                                        | its clamp bars and bolts               |
+| FJ40 and code-built 40 | x −0.46 and −0.09; front ends 3 cm inside the rack's front rail (z −0.50 to 0.65) | rails across the slats at z −0.23 and 0.57                        | pins                                   |
+| 40 ute                 | x −0.6, one pile of four on the left of the tray, middle of its length            | tray floor                                                        | pins on floor plates, through all four |
+| Camel Trophy           | one pair each side, standing on edge outside the rack's side rails, faces outward | the rack side, its two clamps moved 30 mm out to hold both plates | clamps                                 |
+| Range Rover            | x −0.52 and −0.16; z 0.20 to 1.35                                                 | rails across the slats, ending at z 1.2                           | pins                                   |
+| Perentie               | x ±0.36 on the tilt's frame rack                                                  | rails across its two bars                                         | straps                                 |
+| Hilux                  | x ±0.36 on the ladder rack over the tub                                           | rails across the front and rear bars                              | pins                                   |
+| Hilux Xtracab          | x −0.3, flat on the bed floor at the front wall; the second pair on the first     | bed floor                                                         | pins on floor plates, through all four |
+| Unimog                 | x ±0.45 on the rack                                                               | rails across its two bars                                         | straps                                 |
+| 60 Series              | x −0.56 and −0.20; z 0.55 to 1.70                                                 | rails across the slats, ending at z 1.6                           | pins                                   |
+| MQ Patrol              | x −0.53 and −0.17; z 0.03 to 1.18                                                 | rails across the slats, ending at z 1.1                           | pins                                   |
+| Troop Carrier          | x ±0.6 out by the rails, either side of the roof spare                            | rails across the slats                                            | pins                                   |
+| Patrol                 | x ±0.6 (× the body's widening)                                                    | rails across the slats                                            | pins                                   |
+| LC79                   | x ±0.68 out by the rails, clear of the spare                                      | rails across the slats                                            | pins                                   |
+
+Every pair lies flat with its teeth, plates or rungs up. The inner pairs are 0.36 to 0.37 m from the outer ones, because the boards are 0.33 m wide and the planks were 0.3.
+
+**Spares that had to give way.** The pairs are 0.16 m tall with their rails, where a plank was 0.055 m, and 1.15 m long, where it was 2.4 m.
+
+- **Both 40s.** The roof spare's plate sat on the planks. In the first build the boards ran 26 to 33 cm into that spare. The spare and its plate moved 0.22 m back (z 1.02 to 1.24), and the plate now sits on the slats. The spine that reached down between the planks is gone. The boards are ahead of the spare.
+- **Range Rover, 60 Series and MQ Patrol.** Their spares lie on the same slats as the boards. Their inner pairs ran 2 to 10 cm into the tyre, through the rails or the board ends. Those pairs moved forward, and their rails stop short of the tyre.
+- **New test.** `tests/stowedBoards.test.ts` now checks every vehicle: no vertex of a stowed board, rail, pin or strap is inside a spare wheel. It failed on these five before the moves. `tests/spares.test.ts` passes, with the 40s' spare in its new place.
+
+**Not done.** The boards on the vehicle still go and come back a pair at a time: carrying three boards shows both pairs.
+
+**The second look.** A reviewer was given only the 31 render sheets: the standard studio set and close-ups of the stowed boards for all 15 vehicles. It found nothing wrong with the boards, pins, rails or straps themselves. Its findings, each checked:
+
+- **40 ute: a rope from the tarped load ended inside the inner pair** (real, made by this update, fixed). The load's ropes are tied to a hook on the deck at x −0.235, and the inner pair, moved 4 cm in to fit the wider boards, covered it. The tray (0.9 m half-width) has no room for two pairs side by side clear of the hook, so all four boards now lie in one pile on the left, as on the Xtracab. Rendered again: the ropes reach the deck.
+- **The 40s' roof spare may rest on the boards** (checked, no). From the side, level with the boards, there is a clear gap between their rear ends and the spare's jerry can and tyre.
+- **Seen elsewhere, not made by this update**, so left for a follow-up:
+  - the roof spare overlaps the rack's rear right corner on the MQ Patrol, 60 Series and Range Rover;
+  - the Unimog's rack feet stand on the canvas tilt, its side spare lies partly against the canvas, and a step frame passes in front of a box;
+  - the Troop Carrier's roof spare straps are square loops wider than the tyre;
+  - the LC79's spare clamp bar has no post at either end;
+  - the Perentie's rack has a lengthwise bar on the left only.
+
+  None of those parts moved.
+
+### Tests
+
+New `tests/stowedBoards.test.ts`, 16 tests:
+
+- the board kind each vehicle carries;
+- for each vehicle, nothing of its stowed boards is inside a spare wheel. This failed on five vehicles before the moves.
+
+`tests/spares.test.ts` passes, with the 40s' spare in its new place.

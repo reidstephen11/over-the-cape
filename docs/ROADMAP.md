@@ -18,6 +18,17 @@ The v2.39 reviewer, looking at renders made for the wheels, found these in parts
 - **The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
+# Vehicle faults found in the v2.41 review
+
+Seen in renders made for the stowed boards, in parts that update did not touch:
+
+- The roof spare overlaps the rack's rear right corner on the MQ Patrol, the 60 Series and the Range Rover (a rack bar crosses its tread).
+- The Unimog's rack feet stand on the canvas tilt; its side spare lies partly against the canvas; a step frame passes in front of a side box.
+- The Troop Carrier's roof spare straps are square loops wider than the tyre.
+- The LC79's spare clamp bar has no post at either end.
+- The Perentie's rack has a lengthwise bar on the left only.
+- The stowed boards go and come back a pair at a time (three carried shows four).
+
 # The Telegraph Track (Episode 2)
 
 The owner asked for a second level, shorter and harder than the CREB. It is built in three stages from `docs/PLAN-telegraph.md`: stage 1 (the level, playable end to end) in v1.96; stage 2 in v1.99; stage 3 (the Dulhunty gauging station side trip and thicker creek forest) in v2.00, built before the owner's play test, so polish from that test is still to come.
