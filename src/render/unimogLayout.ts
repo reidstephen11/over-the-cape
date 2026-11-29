@@ -53,4 +53,4 @@ export const UNDER_SPARE = { x: 0.66, y: -0.14, z: -0.44 };
  * The second spare on its carrier frame on the left side (its centre): its top below the
  * canvas's hem, its inner face clear of the rack's front post and pocket (v2.48).
  */
-export const UNIMOG_SIDE_SPARE = { x: -1.41, y: 0.57, z: 0.66 };
+export const UNIMOG_SIDE_SPARE = { x: -1.39, y: 0.57, z: 0.66 };

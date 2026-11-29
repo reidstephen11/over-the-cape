@@ -159,7 +159,7 @@ export function addCargoBows(b: VehicleBuilder): void {
   }
 }
 /** The rack's posts stand outside the canvas, this far out from the middle; the side spare's inner face is clear of them. */
-const RACK_POST_X = 1.2;
+const RACK_POST_X = 1.193;
 /** The bottom of the pockets on the dropsides' outer faces that the rack's posts drop into. */
 const RACK_POCKET_Y = 0.95;
 export function addBoardSupports(b: VehicleBuilder): void {
@@ -177,9 +177,9 @@ export function addBoardSupports(b: VehicleBuilder): void {
         side * X,
         (foot + 0.02 + top) / 2,
         z,
-        0.04,
+        0.036,
         top - foot - 0.02,
-        0.04,
+        0.036,
         bar,
         M.Metal,
         Z.Sides,
@@ -187,10 +187,10 @@ export function addBoardSupports(b: VehicleBuilder): void {
       );
       b.rod(v(side * X, top - 0.2, z), v(side * (X - 0.22), top - 0.012, z), 0.012, bar, M.Metal, Z.Roof);
       // The pocket: a channel round the post with a bolted flange on the dropside, and a pin.
-      b.block(side * (TRAY.side + 0.04), foot + 0.09, z, 0.076, 0.18, 0.09, bar, M.Metal, Z.Sides, 0.004);
+      b.block(side * (TRAY.side + 0.0335), foot + 0.09, z, 0.063, 0.18, 0.09, bar, M.Metal, Z.Sides, 0.004);
       b.rod(
         v(side * (X - 0.04), foot + 0.14, z),
-        v(side * (X + 0.035), foot + 0.14, z),
+        v(side * (X + 0.015), foot + 0.14, z),
         0.006,
         bar,
         M.Metal,
