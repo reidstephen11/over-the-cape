@@ -3323,3 +3323,30 @@ The owner: "make the recovery boards reliable out of a dug hole". Since v2.45 th
 **Tests.** The board tests dig holes again (the switch is gone). `tests/tools.test.ts` climbs out of a dug hole at the CREB washout from three starts (square, and 3° each way); `tests/telegraphDrive.test.ts` climbs out of the sand washout on the boards again, beside the drive round it (#282); `tests/washoutWear.test.ts` checks the ramp's digging.
 
 **Not yet.** The see-through preview still shows the boards on the lip as it is; they jump onto the ramp when laid (roadmap). 4WD Simulator carries the same board files and needs this carried across.
+
+## v2.48: trailer and Unimog faults from the v2.39 and v2.41 reviews
+
+Five faults the render reviewers found (ROADMAP, "Vehicle faults found in the v2.39 review" and "… v2.41 review"). Each part was rendered close up before the change and again after it. The Unimog was compared with `side.jpg`, `rear-34.jpg`, `front-34.jpg` and `three-quarter-museum.jpg`; the trailers have no committed photographs (their `SOURCES.md` explain why), so they were judged from their descriptions there.
+
+**Box trailer, jockey wheel** (`trailerView.ts`). The post ended at the top of the tyre. It now ends in a fork: a crown 15 mm over the tyre, a leg down each side of the wheel (12 mm plates, 25 mm clear of the tyre), and an axle through the hub. Attached to the post, which still clamps through the coupling block; the fork faces straight down, the wheel's axle across the trailer. It winds up with the post as before.
+
+**Both trailers, safety chains** (`trailerView.ts`, `hangingChain`). They were straight rods standing out in the air. Each is now a chain hanging in a sag between two fixed points. On the box trailer it is welded under its arm of the A-frame 0.45 m behind the ball and hooks onto an eye on the side of the coupling block, sagging 0.14 m. On the No. 5 it is welded under the side of the drawbar tube 0.5 m behind the ring and hooks onto an eye on the ring's mount, sagging 0.15 m. The No. 5's lamp lead was also a stiff rod in the air. It now runs along the right side of the drawbar from the box, in four clamps, and hangs in a loop to its plug, parked in a holder on the drawbar 0.2 m behind the ring.
+
+**Unimog, rack feet** (`unimogCanvas.ts`, `addBoardSupports`). The two cross bars stood on short legs with their feet on the canvas. Each bar now runs out past the canvas to a square post down each side, 1.2 m from the middle and 14 mm clear of the canvas side, into a pocket bolted to the dropside's outer face (0.95 to 1.13 m up, below the canvas's hem), with a pin. A knee brace stiffens each corner. The posts stand upright and the pockets face out from the dropsides. The SASR truck in `three-quarter-museum.jpg` carries its frame on the tray in the same way; no photograph shows a rack on the cargo truck, which is the game's. The rope tie at each post's position is left off. The cross bars and the lengthwise rails are where they were, so the stowed sand channels (`buildUnimogPlank`, on `BOARD_STRAPS`) sit on the bars as before.
+
+**Unimog, side spare** (`unimogBody.ts`, `UNIMOG_SIDE_SPARE` in `unimogLayout.ts`). A 1.13 m wheel cannot fit on a 0.48 m dropside, and its top lay against the canvas while its bottom hung below the bed with nothing behind it. It is now 0.38 m lower and 0.19 m further forward (centre −1.41, 0.57, 0.66), its top 5 cm below the canvas's hem, on a carrier frame as big as the back of the tyre: three rails (1.08, 0.55 and 0.22 m up) and two uprights. The top rail is bolted to the dropside on spacers. The middle rail sits on two arms in from the tray's long bearer, above the fuel tank, and carries the hub plate. Placed with `mountSpare()`, facing out to the left (its nuts and the clamp's T-bar outward); `tests/spares.test.ts` passes for it unchanged. It is clear of the rear wheel in the side view, 2.7 cm out from the mudguard, and its lowest point is 0.68 m above the ground. The rack's front left post and pocket stand behind its top, 14 mm in from the tyre's inner face.
+
+**Unimog, step frame.** Checked from above and from the side: the left cab step stands 0.35 m ahead of the stowage box and does not pass through it. It only looks crossed from the front three-quarter view. Unchanged.
+
+**Reviewer.** A reviewer subagent was given only the 44 render paths (the studio sets of the Unimog and both trailers, and the close-ups). On the parts changed here it reported:
+
+- The side spare overlapped the rear wheel in the side view and stood against a green box. The green box was the mudguard, 2.7 cm off in x. I moved the spare 9 cm forward and rendered it again: it is clear of both in the side view.
+- The rack's post and pocket at the top of the spare, and the spare's tread over the carrier's top rail. Both are behind the tyre on purpose: they are what holds it, and the tyre is clear of them. No change.
+- A board's bottom edge showing below the near rack rail, with small feet down to the canvas. The boards rest on the cross bars, as the view from above shows. The feet are the stowed boards' own supports (`stowedBoards.ts`), not changed here.
+- The box trailer's chains on either side of the jockey post. They pass 4 cm clear of it on each side, as the front close-up shows. No change.
+
+It also reported faults in parts not touched here, now on the roadmap: the right cab step sits close over the flat spare under the tray, and the left step's front edge is close to the front tyre; the No. 5's prop leg passes through the drawbar with no clamp and stands a little above its foot plate; the No. 5's spare tread meets its drawbar bracket.
+
+**Studio close-ups** (`scripts/studio-closeups.ts`) now take `trailer:box6x4` or `trailer:no5` in place of the vehicle id, as `studio-shots.ts` does.
+
+**Not yet.** 4WD Simulator carries these files; adding that repository to this session was refused by the permission check, so the copy across waits for the owner.
