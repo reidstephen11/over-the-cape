@@ -22,8 +22,8 @@ test('night: the storm comes in, dusk turns the headlights on, N cycles them, an
   expect(storm.rain).toBeGreaterThan(0.9);
   expect(storm.wetness).toBeGreaterThan(0.95);
   expect(storm.creekRise).toBeGreaterThan(0.2);
-  // Past the deadline the episode ends.
-  await page.evaluate(() => window.__game!.setHour(19.6));
+  // Past the deadline and its headlight grace (8 pm) the episode ends.
+  await page.evaluate(() => window.__game!.setHour(20.1));
   await expect.poll(() => page.evaluate(() => window.__game!.result().open)).toBe(true);
   await Promise.all([page.waitForEvent('load'), page.evaluate(() => window.__game!.pickResult('menu'))]);
   await openJourney(page);

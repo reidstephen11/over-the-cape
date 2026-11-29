@@ -11,7 +11,8 @@ test('optional trips, journal, rewards and camp restarts', async ({ page }) => {
 
   await page.keyboard.press('Escape');
   await page.locator('[data-act="journal"]').click();
-  await expect(page.locator('.journal-trip')).toHaveCount(3);
+  // The three trips (the history notes met so far are listed after them, styled alike).
+  await expect(page.locator('.journal-trip:not(.journal-note)')).toHaveCount(3);
   await expect(page.locator('.pause-journal')).toContainText('The lost logbook · 0/2');
   await shot(page, 'side-trips', 'journal-desktop');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -68,8 +69,10 @@ test('optional trips, journal, rewards and camp restarts', async ({ page }) => {
   expect(await page.evaluate(() => window.__game!.sideTrips().completed)).toContain('cape-scrapbook');
   await page.keyboard.press('Escape');
   await page.locator('[data-act="journal"]').click();
-  await expect(page.locator('.journal-trip').last()).toContainText('Falls and high country · Complete');
-  await expect(page.locator('.journal-trip').last()).toContainText('canopy');
+  await expect(page.locator('.journal-trip:not(.journal-note)').last()).toContainText(
+    'Falls and high country · Complete',
+  );
+  await expect(page.locator('.journal-trip:not(.journal-note)').last()).toContainText('canopy');
   await shot(page, 'side-trips', 'scrapbook-complete');
   expect(errors).toEqual([]);
 });
