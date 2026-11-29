@@ -3307,3 +3307,19 @@ The deploy workflow runs the unit tests alongside the build, and every run from 
 **The fix** (tests only, the game is unchanged). Both Telegraph drives now go round the washout on the sand, as the owner said it can be driven (`roundGully` in `tests/helpers/pathDrive.ts`, round its east end; both ends drive). The short test also checks that driving straight at it still stops. The board climb-out stays tested on the CREB's ridge washout. Making the boards dependable is on the roadmap.
 
 `e2e/m5-ui.spec.ts` now looks for the tool menu's **Place recovery boards**.
+
+## v2.47: recovery boards out of a dug washout
+
+The owner: "make the recovery boards reliable out of a dug hole". Since v2.45 the board tests switched hole digging off, because the boards were hit and miss.
+
+**Measured first.** A crawl square on, or 3° either way, from 5.5, 6 and 6.5 m back, 8 s or 25 s flat out against the far wall (holes on), then boards and 30 s of crawling. At the CREB's ridge washout the boards got the car out 0 times in 18, and at the sand washout 4 times in 18. Every front board lay flat on top of the far lip, out of the tyre's reach: a board tucked against a tyre that is against a sheer 0.5 to 0.6 m wall (more with a hole) can only lie on top of it or stand at about 70°, and no placement fixes that.
+
+**Decided with the owner** (one question): laying boards against a lip also digs that lip into a ramp under them and fills the hole at its foot, as a driver does with a shovel. It takes no extra time, and the ramp stays dug for the run like other washout wear.
+
+**How** (`WashoutWear.digRamp`, `Simulation.placePlanks`). Before the boards go down, each board's line, from under the tread (a wheel radius behind the board's near end) to its far end and the board's width plus 0.5 m across, is checked against each washout. Where it runs across the gap towards a lip, onto that lip up to 0.3 m past the edge, every piece of lip it crosses is rounded fully (`RAMP_ROUND` 1: the step at the foot is then a quarter of the depth, 0.15 m at the sand washout) and its hole filled. The lip behind is left alone, and a board laid along the washout digs nothing. Rapier only sees rebuilt shapes after a step, so when anything was dug the boards go down on the next step (1/60 s), on the ramp. Rounding 0.8 left a 0.24 m step that a stalled tyre held flat out against cut back again (17 of 18 at the sand washout); a ramp dug only the board's width missed the next piece of lip under a tyre (16 of 18).
+
+**Measured after.** The same grid in the short-wheelbase 4WD: CREB 8 of 9 after 8 s and 9 of 9 after 25 s, sand 9 and 9. 25 s, four more vehicles at both washouts: Perentie (sand channels) 18 of 18, Camel Trophy Ninety (ladders) 18, LC79 18, Hilux 16. In all, 105 of 108. The misses leave one front tyre on a board in the gap with the car skewed; the scripted driver holds full throttle and never steers.
+
+**Tests.** The board tests dig holes again (the switch is gone). `tests/tools.test.ts` climbs out of a dug hole at the CREB washout from three starts (square, and 3° each way); `tests/telegraphDrive.test.ts` climbs out of the sand washout on the boards again, beside the drive round it (#282); `tests/washoutWear.test.ts` checks the ramp's digging.
+
+**Not yet.** The see-through preview still shows the boards on the lip as it is; they jump onto the ramp when laid (roadmap). 4WD Simulator carries the same board files and needs this carried across.

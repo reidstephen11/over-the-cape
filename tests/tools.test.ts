@@ -176,9 +176,6 @@ describe('recovery boards and the CREB ridge washout (v2.40; planks on a test gu
     const start = { x: g.x - dx * back, z: g.z - dz * back };
     const v = sim.addVehicle('p', sim.poseAt(start.x, start.z, heading));
     sim.toolsOf('p').planks.carried = plankTuning.count;
-    // The boards on an undug washout: they are not yet reliable out of a hole dug by the
-    // wheelspin before them (v2.45, docs/ROADMAP.md).
-    sim.washouts.holes = false;
     // Settle and come to a stop, as a driver would before getting the boards out.
     runSim(sim, 1.5, { handbrake: true });
     if (v.drivetrain.range === 'high') v.toggleRange();
@@ -249,26 +246,41 @@ describe('recovery boards and the CREB ridge washout (v2.40; planks on a test gu
     expect(kit.carried).toBe(0);
   });
 
-  it('a car with its front wheels down in the gap climbs out on the boards', async () => {
-    // Square on into the gap with both diffs locked: the front wheels drop in and stick
-    // against the far wall.
-    const { sim, v, past, dx, dz } = await gullySetup();
-    v.toggleDiff('front');
-    v.toggleDiff('rear');
-    const pilot = new Autopilot(straightOn(v, dx, dz), 1.4);
-    pilot.lowRange = true;
-    runSim(sim, 25, () => pilot.input(v, DT));
-    expect(past()).toBeLessThan(2);
-    runSim(sim, 1.5, { handbrake: true });
-    // Boards against the front tyres run from the floor of the gap up onto the far lip.
-    expect(sim.placePlanks('p')).toBe(true);
-    runSim(sim, 1, { handbrake: true });
-    const out = new Autopilot(straightOn(v, dx, dz), 1.4);
-    out.lowRange = true;
-    runSim(sim, 30, () => out.input(v, DT));
-    expect(past()).toBeGreaterThan(3);
-    expect(v.tiltDeg()).toBeLessThan(45);
-  });
+  /**
+   * Square on, or 3° either way, from three starting points: the front wheels drop in and stick
+   * against the far wall, and 25 s flat out digs a hole at its foot (v2.45). Laying the boards
+   * digs the lip into a ramp under them and fills the hole (v2.47); the car climbs out.
+   */
+  for (const [angle, back] of [
+    [0, 6],
+    [-3, 6.5],
+    [3, 5.5],
+  ] as const)
+    it(`climbs out of a dug hole on the boards (${angle}° off square, ${back} m back)`, async () => {
+      const { sim, v, past, dx, dz } = await gullySetup(angle, back);
+      v.toggleDiff('front');
+      v.toggleDiff('rear');
+      const pilot = new Autopilot(straightOn(v, dx, dz), 1.4);
+      pilot.lowRange = true;
+      runSim(sim, 25, () => pilot.input(v, DT));
+      expect(past()).toBeLessThan(2);
+      expect(sim.groundVersion, 'a hole was dug').toBe(1);
+      runSim(sim, 1.5, { handbrake: true });
+      expect(sim.placePlanks('p')).toBe(true);
+      runSim(sim, 1, { handbrake: true });
+      // The lip ahead of the front tyres is a ramp now, and the hole at its foot is filled.
+      const w = sim.washouts;
+      const rounded = w.gullies[0].segments.some(
+        (_, k) => w.round(0, k, 0) >= 0.99 || w.round(0, k, 1) >= 0.99,
+      );
+      expect(rounded).toBe(true);
+      expect(sim.toolsOf('p').planks.placed.length).toBe(plankTuning.count);
+      const out = new Autopilot(straightOn(v, dx, dz), 1.4);
+      out.lowRange = true;
+      runSim(sim, 30, () => out.input(v, DT));
+      expect(past()).toBeGreaterThan(3);
+      expect(v.tiltDeg()).toBeLessThan(45);
+    });
 });
 
 describe('jack, campsite return and light damage (M4)', () => {

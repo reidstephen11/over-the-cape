@@ -78,6 +78,18 @@ describe('the Telegraph Track on the right line', () => {
     },
     SLOW,
   );
+
+  it(
+    'climbs out of the washout on the sand on the recovery boards, which dig a ramp in its far lip (v2.47)',
+    async () => {
+      const path = along(world, [['the-sand', 130, 175]]);
+      const crawlNear: [number, number, number][] = [[washout.x, washout.z, 14]];
+      expect((await drivePath(world, path, { psi: 18, day: dry, planks: washout, crawlNear })).done).toBe(
+        true,
+      );
+    },
+    SLOW,
+  );
 });
 
 describe('the Telegraph Track the wrong way', () => {
