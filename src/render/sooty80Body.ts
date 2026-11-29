@@ -1436,7 +1436,7 @@ export function buildRackPlank(index: number) {
     g.rotateX(-Math.PI / 2);
     b.slot = M.Fabric;
     b.tag = Z.Roof;
-    // v2.49: the boards go one at a time, the top one first; the lower one then shows its teeth.
+    // v2.50: the boards go one at a time, the top one first; the lower one then shows its teeth.
     if (y > 1.55)
       marks.mark(Stow.Pair, () => {
         b.push().translate(x, y, 0.9);

@@ -156,7 +156,7 @@ export function lipHull(g: GullyInfo, seg: GullySegment, side: 0 | 1, round: num
 
 /**
  * Height of the top of a lip rounded by `round` at `lat` across the washout, or null where the
- * lip isn't (v2.49: the boards' preview of a ramp not yet dug).
+ * lip isn't (v2.50: the boards' preview of a ramp not yet dug).
  */
 export function lipTopAt(
   g: GullyInfo,

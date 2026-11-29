@@ -26,7 +26,7 @@ export class VehicleModel {
   readonly bodyGroup = new THREE.Group();
   readonly body: THREE.Mesh;
   readonly rackPlanks = new THREE.Group();
-  /** The two stowed places, each holding two of the four boards (v2.49: shown one at a time). */
+  /** The two stowed places, each holding two of the four boards (v2.50: shown one at a time). */
   readonly stowed: StowedPlace[] = [];
   readonly wheels: { pivot: THREE.Group; spin: THREE.Group; mesh: THREE.Mesh; turned: boolean }[] = [];
   readonly bodyMaterial: THREE.MeshPhysicalMaterial;
@@ -342,7 +342,7 @@ export class VehicleModel {
   }
 
   /**
-   * Each carried board shows on the vehicle and goes when it is laid, one at a time (v2.49;
+   * Each carried board shows on the vehicle and goes when it is laid, one at a time (v2.50;
    * a pair at a time before): the second place empties first, its upper board first.
    */
   setPlanksOnRack(count: number): void {

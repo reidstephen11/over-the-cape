@@ -152,7 +152,7 @@ export class WashoutWear {
 
   /**
    * The pieces of lip `digRamp` would dig for a board laid from (x0, z0) to (x1, z1), without
-   * digging them (v2.49: the preview shows the boards on the ramp to come).
+   * digging them (v2.50: the preview shows the boards on the ramp to come).
    */
   rampPieces(x0: number, z0: number, x1: number, z1: number, width: number): RampPiece[] {
     const out: RampPiece[] = [];
