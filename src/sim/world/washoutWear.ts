@@ -60,6 +60,13 @@ export interface WashoutPiece {
   segs: number[];
 }
 
+/** A piece of one lip: which washout, which segment, which side. */
+export interface RampPiece {
+  gully: number;
+  seg: number;
+  side: 0 | 1;
+}
+
 export class WashoutWear {
   /** [gully][segment][side]: how round each lip is now (0 square .. 1 a slope). */
   private readonly now: number[][][];
@@ -134,7 +141,21 @@ export class WashoutWear {
    * Returns whether anything was dug.
    */
   digRamp(x0: number, z0: number, x1: number, z1: number, width: number): boolean {
-    let dug = false;
+    const pieces = this.rampPieces(x0, z0, x1, z1, width);
+    for (const { gully, seg, side } of pieces) {
+      this.now[gully][seg][side] = Math.max(this.now[gully][seg][side], RAMP_ROUND);
+      this.dugNow[gully][seg][side] = 0;
+      this.settle(gully, seg);
+    }
+    return pieces.length > 0;
+  }
+
+  /**
+   * The pieces of lip `digRamp` would dig for a board laid from (x0, z0) to (x1, z1), without
+   * digging them (v2.51: the preview shows the boards on the ramp to come).
+   */
+  rampPieces(x0: number, z0: number, x1: number, z1: number, width: number): RampPiece[] {
+    const out: RampPiece[] = [];
     const len = Math.hypot(x1 - x0, z1 - z0) || 1;
     const [ux, uz] = [(x1 - x0) / len, (z1 - z0) / len];
     this.gullies.forEach((g, gi) => {
@@ -156,16 +177,11 @@ export class WashoutWear {
           const k = g.segments.findIndex((seg) => along >= seg.a0 && along < seg.a1);
           if (k >= 0) hit.add(k);
         }
-      for (const k of hit) {
-        if (this.now[gi][k][side] < RAMP_ROUND || this.dugNow[gi][k][side] > 0) {
-          this.now[gi][k][side] = Math.max(this.now[gi][k][side], RAMP_ROUND);
-          this.dugNow[gi][k][side] = 0;
-          this.settle(gi, k);
-          dug = true;
-        }
-      }
+      for (const k of hit)
+        if (this.now[gi][k][side] < RAMP_ROUND || this.dugNow[gi][k][side] > 0)
+          out.push({ gully: gi, seg: k, side });
     });
-    return dug;
+    return out;
   }
 
   register(handle: number, piece: WashoutPiece): void {
