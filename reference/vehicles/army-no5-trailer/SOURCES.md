@@ -20,7 +20,7 @@ The overall and inside dimensions and the payload are from Stephen Stansfield's 
 | Payload            | 500 kg ("general cargo … up to 500 kg")        | 500 kg                                                                           |
 | Floor height       | not published                                  | about 0.79 m above the ground, empty                                             |
 
-**Check these first.** The overall width matches since v1.22: the lip stands 85 mm out past the box's sides. (v1.22 also moved the hubs 40 mm out each side; v1.26 put them back, because the wider track stopped the loaded trailer tipping in the hard turn across a slope it is meant to go over in. The published figure does not say how much of the 1,550 mm is lip.) The floor height and the tyre size are judged from the photographs (the tyre's top meets the channel along the bottom of the box). How the prop leg folds, and the spare wheel's bracket, are guesses from one photograph of an upturned trailer.
+**Check these first.** The overall width matches since v1.22: the lip stands 85 mm out past the box's sides. (v1.22 also moved the hubs 40 mm out each side; v1.26 put them back, because the wider track stopped the loaded trailer tipping in the hard turn across a slope it is meant to go over in. The published figure does not say how much of the 1,550 mm is lip.) The floor height and the tyre size are judged from the photographs (the tyre's top meets the channel along the bottom of the box). How the prop leg folds, and the spare wheel's bracket, are guesses from one photograph of an upturned trailer. Since v2.48 the safety chains hang slack from the drawbar to eyes on the ring's mount, and the lamp lead is clipped along the drawbar to a parked plug.
 
 ## Gaps
 

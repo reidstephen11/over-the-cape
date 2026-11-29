@@ -249,7 +249,7 @@ function underside(b: VehicleBuilder): void {
 
 /** The gutter-mounted rack: clamps on the drip rails, a slatted deck and a tube rail round it. */
 function rack(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeometry): void {
-  // The rack starts 6 cm further forward since v2.48 (front was -0.1), so the boards fit ahead
+  // The rack starts 6 cm further forward since v2.49 (front was -0.1), so the boards fit ahead
   // of the roof spare once it moved off the rear corner.
   const front = -0.16,
     back = TAIL - 0.16,
@@ -286,7 +286,7 @@ function rack(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   for (let z = front + 0.12; z < back - 0.05; z += 0.2)
     b.block(0, DECK, z, 2 * hx - 0.02, 0.02, 0.04, C.bar, M.Metal, Z.Roof);
   // The second spare lying flat at the back, a canvas swag and a toolbox ahead of it. Its tread
-  // stays 2.5 cm inside the side rail and the back rail (v2.48: at x 0.3, z back - 0.46 both
+  // stays 2.5 cm inside the side rail and the back rail (v2.49: at x 0.3, z back - 0.46 both
   // rails crossed its tread at the rear right corner).
   const sx = hx - 0.015 - 0.025 - spareRadius(wheel),
     sz = back - 0.06 - 0.015 - 0.025 - spareRadius(wheel);
@@ -306,7 +306,7 @@ function rack(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   b.block(0.3, DECK + 0.12, 0.27, 0.56, 0.22, 0.66, new THREE.Color('#6E6B4E'), M.Fabric, Z.Roof, 0.05);
   for (const z of [0.1, 0.45])
     b.block(0.3, DECK + 0.12, z, 0.58, 0.235, 0.035, C.rubber, M.Rubber, Z.Roof, 0.01);
-  // The toolbox stops short of the spare's tread (at z 0.98 it ran 0.12 m into it; v2.48 moved
+  // The toolbox stops short of the spare's tread (at z 0.98 it ran 0.12 m into it; v2.49 moved
   // it from 0.86 with the spare).
   b.block(0.3, DECK + 0.09, 0.8, 0.56, 0.16, 0.34, C.bar.clone().multiplyScalar(1.6), M.Metal, Z.Roof, 0.012);
   // Whip aerial on the left guard by the screen.

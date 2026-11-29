@@ -1142,7 +1142,7 @@ function canopyBox(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.Buffer
   spare(b, wheel, 0, sy, sz, true);
   // A steel clamp bar across the top of the tyre, held down at each end by a threaded post
   // with a nut on top, the post standing in a saddle clamped round the cross bar under the
-  // spare (v2.48; until then a black strip whose thin ends could not be seen to reach the bar).
+  // spare (v2.49; until then a black strip whose thin ends could not be seen to reach the bar).
   // The posts stand in the 4 cm between the tread (x 0.474) and the boards (from x 0.515).
   const strapY = sy + tuning.wheelWidth * 0.53 + 0.006,
     post = 0.494;

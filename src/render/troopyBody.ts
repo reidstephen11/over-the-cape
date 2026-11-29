@@ -1116,7 +1116,7 @@ function roofRack(b: VehicleBuilder, wheel: THREE.BufferGeometry): void {
   const sy = y + 0.06 + spareSidewall(wheel) + 0.004;
   b.tag = Z.Roof;
   mountSpare(b, wheel, { x: 0, y: sy, z: 1.98 }, 'up', black);
-  // Two straps across the tyre, each over one of the cross bars it rests on (v2.48; until then
+  // Two straps across the tyre, each over one of the cross bars it rests on (v2.49; until then
   // square loops wider than the tyre, closed under the rack's bars). Each follows the tread down
   // from the top face and hooks over its bar at both ends.
   const strap = new THREE.Color('#C2862F');

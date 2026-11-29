@@ -197,7 +197,7 @@ function underside(b: VehicleBuilder, wheel: THREE.BufferGeometry, tuning: Vehic
   // The first spare standing upright in the load bay on the left, strapped to the side.
   b.tag = Z.Rear;
   // Its inner sidewall stands 6 mm off the rear wheelhouse's inner face (x -0.52), which it
-  // stood inside at x -0.56. Since v2.48 it stands 7 cm further back (z 1.79, was 1.72), so its
+  // stood inside at x -0.56. Since v2.49 it stands 7 cm further back (z 1.79, was 1.72), so its
   // tread clears the rear seat's back and cushion by 7 cm, and 5 cm short of the tailgate.
   const bay = { x: -0.39, y: 0.16 + tuning.wheelRadius, z: 1.79 };
   mountSpare(b, wheel, bay, 'right', C.rubber);
@@ -205,7 +205,7 @@ function underside(b: VehicleBuilder, wheel: THREE.BufferGeometry, tuning: Vehic
 }
 
 /**
- * The webbing strap holding the bay spare (v2.48; until then a strip on its outer face that
+ * The webbing strap holding the bay spare (v2.49; until then a strip on its outer face that
  * ended at the tyre's edges): from an eye on the load floor beside the tyre, up the outer face
  * over the hub, over the top of the tread and down to an eye on the side wall above the
  * wheelhouse.
@@ -268,7 +268,7 @@ function rack(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   for (let z = front + 0.12; z < back - 0.05; z += 0.2)
     b.block(0, DECK, z, 2 * hx - 0.02, 0.02, 0.04, C.bar, M.Metal, Z.Roof);
   // The second spare lying flat at the back, a canvas bag and a jerry can ahead of it. Its tread
-  // stays 2.5 cm inside the side rail and the back rail (v2.48: at x 0.3, z back - 0.45 both
+  // stays 2.5 cm inside the side rail and the back rail (v2.49: at x 0.3, z back - 0.45 both
   // rails crossed its tread at the rear right corner).
   const sx = hx - 0.015 - 0.025 - spareRadius(wheel),
     sz = back - 0.06 - 0.015 - 0.025 - spareRadius(wheel);

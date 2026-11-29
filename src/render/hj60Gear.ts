@@ -214,7 +214,7 @@ function rack(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   for (let z = front + 0.12; z < back - 0.05; z += 0.2)
     b.block(0, DECK, z, 2 * hx - 0.02, 0.02, 0.04, C.bar, M.Metal, Z.Roof);
   // The second spare lying flat at the back, a canvas bag and a toolbox ahead of it. Its tread
-  // stays 2.5 cm inside the side rail and the back rail (v2.48: at x 0.32, z back - 0.46 both
+  // stays 2.5 cm inside the side rail and the back rail (v2.49: at x 0.32, z back - 0.46 both
   // rails crossed its tread at the rear right corner).
   const sx = hx - 0.015 - 0.025 - spareRadius(wheel),
     sz = back - 0.06 - 0.015 - 0.025 - spareRadius(wheel);
