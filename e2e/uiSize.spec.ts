@@ -76,6 +76,14 @@ test.describe('phone held upright', () => {
     await lowGraphics(page);
     await page.goto('/?surprises=off&track=reopened');
     await waitReady(page);
+    // The prompt stays in the band under the dials, above the road and the car. Measured before
+    // the drive: the engine starts switched off, and its prompt ("Start the engine") stays until
+    // the pedal is pressed, then goes.
+    await page.evaluate(() => window.__game!.teleport(-33, 2428, 5));
+    await waitSim(page, 1);
+    await expect(page.locator('.prompt').first()).toBeVisible();
+    const prompt = (await page.locator('.prompt').first().boundingBox())!;
+    expect(prompt.y + prompt.height, '.prompt').toBeLessThan(844 * 0.3);
     await drivingScreen(page);
     await shot(page, 'uiSize', 'portrait-driving');
     expect(under(await drawnText(page), 12)).toEqual([]);
@@ -87,11 +95,11 @@ test.describe('phone held upright', () => {
         .map(({ r, label }) => `${label} ${Math.round(r.width)}×${Math.round(r.height)}`),
     );
     expect(small).toEqual([]);
-    // The prompt and the note stay in the band under the dials, above the road and the car.
-    for (const sel of ['.prompt', '.history-card']) {
-      const box = (await page.locator(sel).first().boundingBox())!;
-      expect(box.y + box.height, sel).toBeLessThan(844 * 0.3);
-    }
+    // The note, settled to its title, stays in the top third. With a prompt showing it sits
+    // below the prompt row by design (v1.80), at the right, so it ends a little lower than the
+    // prompt (32% of the height in v2.47) while staying clear of the road and the car.
+    const note = (await page.locator('.history-card').first().boundingBox())!;
+    expect(note.y + note.height, '.history-card').toBeLessThan(844 / 3);
     await page.evaluate(() => window.__game!.setInput(null));
     expect(errors).toEqual([]);
   });

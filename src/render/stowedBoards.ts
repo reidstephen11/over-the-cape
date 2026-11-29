@@ -29,7 +29,7 @@ const steel = new THREE.Color('#8E928C');
 const slots: Record<BoardKind, VehicleMaterialId> = { maxtrax: M.Fabric, channel: M.Fabric, ladder: M.Metal };
 
 /**
- * Which parts of a stowed place show with how many of its boards are carried (v2.50), kept
+ * Which parts of a stowed place show with how many of its boards are carried (v2.51), kept
  * per vertex in the geometry's `stow` attribute: the lower board and the mountings show while
  * either board is there, the upper board and the fittings over it only with both, and the
  * fittings drawn down onto the lower board only with that one.
@@ -170,7 +170,7 @@ function stowView(g: THREE.BufferGeometry, boards: 1 | 2): StowView {
 }
 
 /**
- * A stowed place drawn with as many of its boards as are carried (v2.50): 2 or 1, or hidden at 0.
+ * A stowed place drawn with as many of its boards as are carried (v2.51): 2 or 1, or hidden at 0.
  * Every vehicle's `look.plank` geometry works, with or without a `stow` attribute.
  */
 export class StowedPlace {

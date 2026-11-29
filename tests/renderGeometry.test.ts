@@ -125,7 +125,7 @@ describe('graphics geometry regression', () => {
     expect(model.suspension.axles[1].position.y).toBeCloseTo(-0.005);
     expect(model.suspension.axles[1].rotation.z).toBeGreaterThan(0);
     expect(model.suspension.axles.map((axle) => axle.position.z)).toEqual([-1.15, 1.15]);
-    // The boards on the vehicle go one at a time (v2.50; a pair at a time from v2.40).
+    // The boards on the vehicle go one at a time (v2.51; a pair at a time from v2.40).
     const shown = () => model.stowed.reduce((n, place) => n + (place.mesh.visible ? place.boards : 0), 0);
     for (const count of [4, 3, 2, 1]) {
       model.setPlanksOnRack(count);
@@ -138,7 +138,7 @@ describe('graphics geometry regression', () => {
     expect(model.rackPlanks.children.filter((plank) => plank.visible)).toHaveLength(2);
   });
 
-  it('draws each stowed place with one board or both, on every vehicle (v2.50)', () => {
+  it('draws each stowed place with one board or both, on every vehicle (v2.51)', () => {
     for (const [id, look] of Object.entries(vehicleLooks))
       for (const i of [0, 1]) {
         const g = look.plank(i);

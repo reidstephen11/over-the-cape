@@ -90,6 +90,16 @@
   max-width: 100%;
 }
 
+/* A phone held sideways with a short screen (360 px tall and less): the warnings side by side
+   in one row, so a second one does not reach down past the dials into the road ahead. */
+@media (orientation: landscape) and (max-height: 400px) {
+  .touch-mode #ui[data-hud] .alert-rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
 /* History and lesson notes: a small card in the top right corner, under any discovery card,
    so the track ahead and the dials stay in view. The card lives in the .notices stack. */
 #ui[data-hud] .notices:has(.history-card:not(.hidden)) {

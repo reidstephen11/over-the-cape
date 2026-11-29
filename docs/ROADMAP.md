@@ -18,7 +18,7 @@ The v2.39 reviewer, looking at renders made for the wheels, found these in parts
 - ~~**The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.~~ Fixed in v2.48.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
-# Browser tests failing since before v2.40
+# ~~Browser tests failing since before v2.40~~ (fixed in v2.50)
 
 Run on their own (not alongside 4WD Simulator's, which shares the preview server's port), these eight fail on v2.39 and on v2.46 alike, so none came from the boards, the water or the test-mode jumps:
 
@@ -39,7 +39,7 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 - ~~The Troop Carrier's roof spare straps are square loops wider than the tyre.~~ Fixed in v2.49.
 - ~~The LC79's spare clamp bar has no post at either end.~~ Fixed in v2.49.
 - ~~The Perentie's rack has a lengthwise bar on the left only.~~ Checked in v2.49: it has one on each side (x ±0.54); from the rear quarter the right one is hidden beside the right pair of sand channels. No change.
-- From the v2.50 review (renders made before v2.49's roof-spare fixes): on the Troop Carrier and the LC79 the right-hand recovery boards overlapped the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.
+- From the v2.51 review (renders made before v2.49's roof-spare fixes): on the Troop Carrier and the LC79 the right-hand recovery boards overlapped the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.
 
 # Vehicle faults found in the v2.48 review
 
@@ -138,4 +138,4 @@ Episode 4 (the Frenchmans diesel delivery with a trailer) was removed in v0.73. 
 
 - **Body clearance through full suspension travel.** v1.65 removes the ute crossmember, MQ inner trim and Range Rover load-floor/seat intersections at moderate articulation, with tyre-volume regression checks. Before adding unsprung axle bodies, check every vehicle’s full-bump and full-steering envelope and tune body clearance and travel together; shortening the ute’s travel alone stopped its knoll rock climb. v1.78 measured one case with rays through the tyres: at full lock the front tyres meet the shared suspension's drawn front dampers and their mount struts (`chassis-suspension-mounts`, `damper-0/1` in `src/render/vehicleSuspension.ts`) on the Hilux, the HJ60 and the SR5 Xtra Cab alike. The Xtra Cab's own body is clear at full bump and full lock (`tests/xtracab.test.ts`); the dampers' place is shared by every leaf-sprung vehicle.
 
-- **Washout wear, follow-ups (v2.42, v2.45, v2.47).** (1) The boards' preview shows the ramp to come since v2.50. (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square. (4) Once dug, the floor in the gap is drawn plain, without the ground's texture, and the old puddle at the sand washout still draws at its own level.
+- **Washout wear, follow-ups (v2.42, v2.45, v2.47).** (1) The boards' preview shows the ramp to come since v2.51. (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square. (4) Once dug, the floor in the gap is drawn plain, without the ground's texture, and the old puddle at the sand washout still draws at its own level.
