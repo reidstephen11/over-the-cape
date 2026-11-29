@@ -3323,3 +3323,31 @@ The owner: "make the recovery boards reliable out of a dug hole". Since v2.45 th
 **Tests.** The board tests dig holes again (the switch is gone). `tests/tools.test.ts` climbs out of a dug hole at the CREB washout from three starts (square, and 3° each way); `tests/telegraphDrive.test.ts` climbs out of the sand washout on the boards again, beside the drive round it (#282); `tests/washoutWear.test.ts` checks the ramp's digging.
 
 **Not yet.** The see-through preview still shows the boards on the lip as it is; they jump onto the ramp when laid (roadmap). 4WD Simulator carries the same board files and needs this carried across.
+
+## v2.48: roof spares, straps and clamps put right
+
+Faults found by the render reviewers of v2.39 and v2.41 in parts those updates did not touch (`docs/ROADMAP.md`). Each part was rendered close up before and after the change.
+
+**Compared.** Only bodies with photographs were checked against them: the 60 Series' `side-right-j60-mod-roof-rack.jpg`, a gutter rack set back from the screen with its load inside the rails. The racks, roof spares, clamps and boot strap are game additions, so stock photographs don't show them. The Range Rover's and the MQ's folders have credits and no committed photographs. No body panel or published dimension moved, so no `SOURCES.md` table changed.
+
+**What moved, where it is attached, which way it faces.**
+
+- **Range Rover, boot spare** (`rangieGear.ts`). It stands upright on the load floor against the left wheelhouse with its face to the right, as before. It is now 7 cm further back (z 1.79, was 1.72): its tread clears the rear seat's back and cushion by about 7 cm and stops 5 cm short of the tailgate. **Its strap** (new, `bayStrap`) is dark webbing running from a steel eye on the load floor beside the tyre (x −0.19), up the outer face past a ratchet buckle and over the hub, across the top of the tread, then down to a steel eye on the left side wall's trim above the wheelhouse (x −0.80, y 0.71). Before, it was a strip on the outer face that ended at the tyre's edges.
+- **Range Rover, MQ, 60 Series: roof spares.** Each still lies flat with its face up, on the slats at the rack's rear right. Its centre is now set from the wheel's radius (`spareRadius()`, new in `spares.ts`), so the tread stays 2.5 cm inside the side rail and the back rail. Before, both rails crossed the tread at the corner. The clamp post and bar moved with each spare. Range Rover x 0.28, z 1.57 (was 0.3, 1.6). MQ x 0.26, z 1.41 (was 0.3, 1.46). 60 x 0.30, z 1.88 (was 0.32, 1.93).
+- **Boards and load ahead of them** (each vehicle's plank function). The Range Rover's boards moved forward to z 0.70 (was 0.77), 5 cm behind the front rail, and its jerry can to z 1.03 (was 1.1). The 60's boards moved to z 1.05 (was 1.12). On the MQ, rack, boards and spare would not fit in the old length. The rack now starts 6 cm further forward (front −0.16, still over the roof, which starts at −0.49). The boards moved to z 0.5 (was 0.6), the swag to z 0.27 and 4 cm shorter, and the toolbox to z 0.8 and 2 cm shorter. Each pair's tread gap is 2 to 3 cm. `tests/stowedBoards.test.ts` passes.
+- **Troop Carrier, roof spare straps** (`troopyBody.ts`). Two yellow webbing straps each lie over one of the two cross bars the spare rests on (z 1.78 and 2.18). Each crosses the top of the tyre and runs down its tread 6 mm out, worked out from the radius at the strap's inner edge. At each end it hooks onto its cross bar with a steel hook round the bar. Before, they were square loops up to 3 cm wider than the tyre, closed by a strip under the rack's bars.
+- **LC79, roof spare clamp** (`lc79Body.ts`). A steel flat bar lies across the top of the flat spare. At each end a threaded post with a nut on top holds it down. Each post stands in a saddle clamped round the rack's middle cross bar, at x ±0.494, in the 4 cm between the tread (0.474) and the boards (from 0.515). Before, the bar was a black strip whose thin slanted end rods could not be seen to reach anything. The first try put the posts at ±0.515, and the front close-up showed them touching the boards' edges, so they moved in.
+- **Perentie, tilt rack.** Checked with a straight-down render (`studio.view(0, 40, 1, 0, 0, 1, 5)`). It has a lengthwise bar on each side (x ±0.54, `addTiltRack`). From the rear quarter the right one is hidden beside the right pair of sand channels. The Army photographs show no rack on the tilt (it is a game addition), so nothing in them says it should differ. No change.
+
+**Tests.** `tests/spares.test.ts` and `tests/stowedBoards.test.ts` pass (101 tests).
+
+**Second look.** A reviewer subagent saw only the renders: the studio set for the five vehicles changed, and the close-ups. On the parts this update touched:
+
+- Troop Carrier, a board under the roof spare: not so. A straight-down render shows about 3 cm between the board's edge and the tyre; the angled views overlapped them.
+- Range Rover, boot spare against the tailgate: not so. A straight-down render cut through the roof shows about 3 cm to the tailgate's inner face.
+- LC79, clamp posts tight against the boards: real, though they did not touch. The saddles were narrowed to 22 mm and the bar shortened by 1 cm. A straight-down render and a close-up now show a gap of about 1 cm to the boards.
+- MQ and 60, a board corner against the roof spare: measured at 2 to 3 cm, clear in the straight-down close-ups.
+
+It also listed parts this update did not touch: the LC79's door spare close to the tray deck, the MQ's rear spare close to its right tail lamp, the rack's lower rails running past the corner posts at the ends, the gap between stacked boards at their ends, deep headlining or visor panels in the cockpit views, and a trim board standing off the Range Rover's bay wall. They are on the roadmap.
+
+**Not carried across.** Attaching 4WD Simulator to this session was refused by the session's permissions, so these files were not copied there.

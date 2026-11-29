@@ -1146,10 +1146,10 @@ function canopyBox(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.Buffer
   // The posts stand in the 4 cm between the tread (x 0.474) and the boards (from x 0.515).
   const strapY = sy + tuning.wheelWidth * 0.53 + 0.006,
     post = 0.494;
-  b.block(0, strapY, sz, 2 * post + 0.03, 0.012, 0.045, bar, M.Metal, Z.Roof, 0.004);
+  b.block(0, strapY, sz, 2 * post + 0.02, 0.012, 0.045, bar, M.Metal, Z.Roof, 0.004);
   for (const side of [-1, 1]) {
     const x = side * post;
-    b.block(x, RACK.y, sz, 0.03, 0.045, 0.055, bar, M.Metal, Z.Roof, 0.004);
+    b.block(x, RACK.y, sz, 0.022, 0.045, 0.055, bar, M.Metal, Z.Roof, 0.004);
     b.rod(v(x, RACK.y + 0.022, sz), v(x, strapY + 0.03, sz), 0.008, steel, M.Metal, Z.Roof);
     b.block(x, strapY + 0.014, sz, 0.022, 0.016, 0.022, steel, M.Metal, Z.Roof, 0.003);
   }

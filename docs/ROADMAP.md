@@ -41,6 +41,18 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 - ~~The Perentie's rack has a lengthwise bar on the left only.~~ Checked in v2.48: it has one on each side (x ±0.54); from the rear quarter the right one is hidden beside the right pair of sand channels. No change.
 - The stowed boards go and come back a pair at a time (three carried shows four).
 
+# Vehicle faults found in the v2.48 review
+
+Seen in renders made for the roof spares, in parts that update did not touch (each to be checked close up first; some may be the camera's angle):
+
+- The LC79's door spare: the bottom of its tyre looks to touch the tray deck from behind.
+- The MQ's rear spare looks to touch its right tail lamp from behind.
+- On the MQ's and the 60's racks the lower rail runs past the corner posts at the ends, like a stub.
+- Stacked recovery boards show a gap between the two layers at their ends.
+- In the cockpit views, a deep dark panel hangs under the headlining across the top of the screen (MQ, Troop Carrier, and deepest on the Range Rover); the 60's cockpit view shows no headlining at all.
+- In the Range Rover's load bay a trim board seems to stand off the side wall at an angle.
+- 4WD Simulator still needs v2.48's vehicle files (`rangieGear.ts`, `mqGear.ts`, `hj60Gear.ts`, `troopyBody.ts`, `lc79Body.ts`, `spares.ts`) carried across: attaching that repository was refused in the v2.48 session.
+
 # The Telegraph Track (Episode 2)
 
 The owner asked for a second level, shorter and harder than the CREB. It is built in three stages from `docs/PLAN-telegraph.md`: stage 1 (the level, playable end to end) in v1.96; stage 2 in v1.99; stage 3 (the Dulhunty gauging station side trip and thicker creek forest) in v2.00, built before the owner's play test, so polish from that test is still to come.
