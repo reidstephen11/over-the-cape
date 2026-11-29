@@ -252,10 +252,14 @@ test.describe('phone', () => {
     await expect(page.locator('.touch-controls')).toHaveClass(/stick-drive/);
     await expect(page.locator('.touch-stick')).toHaveAttribute('aria-label', 'Steer, throttle and brake');
 
+    // The engine starts switched off and the first press only turns it over: start it, so
+    // the car is rolling (over 0.5 m/s) when the stick comes back, which then brakes. Below
+    // that speed pulling back reverses, as the automatic does.
+    await page.evaluate(() => window.__game!.startEngine());
     const f = await fingers(page);
     await f.press(1, '.touch-stick-base');
     await f.move(1, '.touch-stick-base', 0, -80);
-    await waitSim(page, 1);
+    await waitSim(page, 2);
     const forward = await page.evaluate(() => window.__game!.vehicle());
     expect(forward.throttle).toBeGreaterThan(0.5);
     expect(forward.brake).toBe(0);
@@ -265,8 +269,9 @@ test.describe('phone', () => {
 
     await f.press(1, '.touch-stick-base');
     await f.move(1, '.touch-stick-base', 0, 80);
-    await waitSim(page, 0.5);
+    await waitSim(page, 0.2);
     const back = await page.evaluate(() => window.__game!.vehicle());
+    expect(back.speed).toBeGreaterThan(0.5);
     expect(back.throttle).toBe(0);
     expect(back.brake).toBeGreaterThan(0.5);
     await f.lift(1);

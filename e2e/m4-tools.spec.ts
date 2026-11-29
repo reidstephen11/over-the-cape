@@ -91,6 +91,8 @@ test('M4: winch, planks, jack, flooding, dirt and dents', async ({ page }) => {
   // so it isn't carried off.
   await page.evaluate(() => window.__game!.setVehicle('forty'));
   await waitSim(page, 1);
+  // A changed vehicle starts with its engine off, and an engine that isn't running can't flood.
+  await page.evaluate(() => window.__game!.startEngine());
   await page.evaluate(() => window.__game!.teleport(-25, 2238, 270));
   await page.waitForFunction(
     () =>
