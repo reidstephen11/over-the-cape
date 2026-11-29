@@ -14,8 +14,8 @@ The owner's direction (November 2026): the game is at its best when you pick a l
 The v2.39 reviewer, looking at renders made for the wheels, found these in parts that update did not touch. Each needs the vehicle rules in CLAUDE.md (renders before and after, close-ups, a second look).
 
 - **The Range Rover's boot spare strap** (`src/render/rangieGear.ts`) ends at the tyre's edges with nothing holding it: take it down to an eye on the floor and over the top to the side wall. The tyre's edge also meets the folded rear seat.
-- **The box trailer's jockey wheel** (`src/render/trailerView.ts`) meets its post at the top of the tyre: give it a fork down to the hub.
-- **The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.
+- ~~**The box trailer's jockey wheel** (`src/render/trailerView.ts`) meets its post at the top of the tyre: give it a fork down to the hub.~~ Fixed in v2.48.
+- ~~**The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.~~ Fixed in v2.48.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
 # Browser tests failing since before v2.40
@@ -35,7 +35,7 @@ Run on their own (not alongside 4WD Simulator's, which shares the preview server
 Seen in renders made for the stowed boards, in parts that update did not touch:
 
 - The roof spare overlaps the rack's rear right corner on the MQ Patrol, the 60 Series and the Range Rover (a rack bar crosses its tread).
-- The Unimog's rack feet stand on the canvas tilt; its side spare lies partly against the canvas; a step frame passes in front of a side box.
+- ~~The Unimog's rack feet stand on the canvas tilt; its side spare lies partly against the canvas; a step frame passes in front of a side box.~~ Fixed in v2.48 (the step frame was checked from above: it stands 0.35 m ahead of the box, clear of it).
 - The Troop Carrier's roof spare straps are square loops wider than the tyre.
 - The LC79's spare clamp bar has no post at either end.
 - The Perentie's rack has a lengthwise bar on the left only.
