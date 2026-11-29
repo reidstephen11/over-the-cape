@@ -18,6 +18,18 @@ The v2.39 reviewer, looking at renders made for the wheels, found these in parts
 - **The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
+# Browser tests failing since before v2.40
+
+Run on their own (not alongside 4WD Simulator's, which shares the preview server's port), these eight fail on v2.39 and on v2.46 alike, so none came from the boards, the water or the test-mode jumps:
+
+- `e2e/episode.spec.ts`: camps save the run (line 38, a list of two entries differs).
+- `e2e/m4-tools.spec.ts`: the code-built 40 never floods on the Daintree's deep line (line 95, after v2.38 moved the FJ40's intake to its snorkel).
+- `e2e/m6-audio.spec.ts`: the last bird heard is a magpie where a kookaburra is expected.
+- `e2e/night.spec.ts`: the result card never opens (line 27).
+- `e2e/sideTrips.spec.ts`: the journal lists four trips where three are expected.
+- `e2e/touch.spec.ts`: on a phone the controls test times out (line 14), and pulling the stick back gives throttle 1 where 0 is expected (line 270).
+- `e2e/uiSize.spec.ts`: on a 390 × 844 phone a prompt or note is not found (line 93).
+
 # Vehicle faults found in the v2.41 review
 
 Seen in renders made for the stowed boards, in parts that update did not touch:
