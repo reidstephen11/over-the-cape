@@ -39,7 +39,6 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 - The Troop Carrier's roof spare straps are square loops wider than the tyre.
 - The LC79's spare clamp bar has no post at either end.
 - The Perentie's rack has a lengthwise bar on the left only.
-- The stowed boards go and come back a pair at a time (three carried shows four).
 
 # The Telegraph Track (Episode 2)
 
@@ -118,4 +117,4 @@ Episode 4 (the Frenchmans diesel delivery with a trailer) was removed in v0.73. 
 
 - **Body clearance through full suspension travel.** v1.65 removes the ute crossmember, MQ inner trim and Range Rover load-floor/seat intersections at moderate articulation, with tyre-volume regression checks. Before adding unsprung axle bodies, check every vehicle’s full-bump and full-steering envelope and tune body clearance and travel together; shortening the ute’s travel alone stopped its knoll rock climb. v1.78 measured one case with rays through the tyres: at full lock the front tyres meet the shared suspension's drawn front dampers and their mount struts (`chassis-suspension-mounts`, `damper-0/1` in `src/render/vehicleSuspension.ts`) on the Hilux, the HJ60 and the SR5 Xtra Cab alike. The Xtra Cab's own body is clear at full bump and full lock (`tests/xtracab.test.ts`); the dampers' place is shared by every leaf-sprung vehicle.
 
-- **Washout wear, follow-ups (v2.42, v2.45, v2.47).** (1) **The boards' preview** shows the boards on the lip as it is, before laying them digs it into a ramp (v2.47), so they jump when they go down. Show the ramp in the preview, or dig it as the preview opens. (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square. (4) Once dug, the floor in the gap is drawn plain, without the ground's texture, and the old puddle at the sand washout still draws at its own level.
+- **Washout wear, follow-ups (v2.42, v2.45, v2.47).** (1) The boards' preview shows the ramp to come since v2.48. (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square. (4) Once dug, the floor in the gap is drawn plain, without the ground's texture, and the old puddle at the sand washout still draws at its own level.

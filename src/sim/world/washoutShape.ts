@@ -122,8 +122,8 @@ function prism(g: GullyInfo, seg: GullySegment, ends: [number, number][][]): Hul
   return { points, faces };
 }
 
-/** One lip of a segment (`side` 0 or 1), its edge rounded by `round` (0..1). */
-export function lipHull(g: GullyInfo, seg: GullySegment, side: 0 | 1, round: number): Hull {
+/** A lip's outline across the washout, as [lat, y] points, its edge rounded by `round` (0..1). */
+function lipOutline(g: GullyInfo, seg: GullySegment, side: 0 | 1, round: number): [number, number][] {
   const [ib, it, ot, ob] = seg.lips[side];
   const outline: [number, number][] = [ib];
   if (round < 0.01) outline.push(it);
@@ -145,7 +145,36 @@ export function lipHull(g: GullyInfo, seg: GullySegment, side: 0 | 1, round: num
     }
   }
   outline.push(ot, ob);
+  return outline;
+}
+
+/** One lip of a segment (`side` 0 or 1), its edge rounded by `round` (0..1). */
+export function lipHull(g: GullyInfo, seg: GullySegment, side: 0 | 1, round: number): Hull {
+  const outline = lipOutline(g, seg, side, round);
   return prism(g, seg, [outline, outline]);
+}
+
+/**
+ * Height of the top of a lip rounded by `round` at `lat` across the washout, or null where the
+ * lip isn't (v2.48: the boards' preview of a ramp not yet dug).
+ */
+export function lipTopAt(
+  g: GullyInfo,
+  seg: GullySegment,
+  side: 0 | 1,
+  round: number,
+  lat: number,
+): number | null {
+  const outline = lipOutline(g, seg, side, round);
+  let top: number | null = null;
+  for (let i = 0; i < outline.length; i++) {
+    const [a, ay] = outline[i];
+    const [b, by] = outline[(i + 1) % outline.length];
+    if (lat < Math.min(a, b) || lat > Math.max(a, b)) continue;
+    const y = b === a ? Math.max(ay, by) : ay + ((lat - a) / (b - a)) * (by - ay);
+    if (top === null || y > top) top = y;
+  }
+  return top;
 }
 /** Height of the step a wheel at the foot of a lip must climb (m), for tests and notes. */
 export function stepHeight(depth: number, round: number): number {

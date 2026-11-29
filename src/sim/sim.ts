@@ -38,11 +38,11 @@ import { poseOf, snapshotPose } from './bodyPose';
 import type { SurprisePlan } from './world/surprisePlan';
 import { StuckVehicle, type StuckVehicleDef } from './stuckVehicle';
 import { ChurnMap } from './world/churn';
-import { WashoutWear } from './world/washoutWear';
+import { RAMP_ROUND, WashoutWear } from './world/washoutWear';
 
 /** The ramp dug for a board is this much wider than the board (m): the tyre on it, and a little either side. */
 const RAMP_MARGIN = 0.5;
-import { floorMesh, holeDepth, lipHull, scourDepth, washoutLocal } from './world/washoutShape';
+import { floorMesh, holeDepth, lipHull, lipTopAt, scourDepth, washoutLocal } from './world/washoutShape';
 import { poseBehind, Trailer, type TrailerEvent } from './trailer';
 import { DRUM, canCouple, trailers, trailerTuning, type TrailerTuning } from '../data/trailers';
 import { CargoDrum } from './cargoDrum';
@@ -1139,28 +1139,79 @@ export class Simulation {
     if (tools.planks.carried <= 0) return false;
     // Where a board runs up against a washout's lip, the lip is dug into a ramp under it first
     // (v2.47); the boards then go down on the next step, once the dug lip is in the world.
-    const v = this.vehicleOf(id);
-    const board = tools.planks.board(v);
     let dug = false;
-    for (const pose of tools.planks.previewPoses(v, this.probeGroundFor(id))) {
-      const [dx, dz] = [Math.sin(pose.yaw), Math.cos(pose.yaw)];
-      // From under the tread (the board's near end, less a wheel's reach) to its far end.
-      const back = board.length / 2 + v.tuning.wheelRadius;
-      const ahead = board.length / 2;
-      if (
-        this.washouts.digRamp(
-          pose.x - dx * back,
-          pose.z - dz * back,
-          pose.x + dx * ahead,
-          pose.z + dz * ahead,
-          board.width + RAMP_MARGIN,
-        )
-      )
-        dug = true;
-    }
+    for (const line of this.rampLines(id)) if (this.washouts.digRamp(...line)) dug = true;
     if (dug) this.pendingBoards.add(id);
     else this.layBoards(id);
     return true;
+  }
+
+  /**
+   * Each board's line as `digRamp` takes it: from under the tread (the board's near end, less
+   * a wheel's reach) to its far end, the board's width plus a margin across.
+   */
+  private rampLines(id: string): [number, number, number, number, number][] {
+    const v = this.vehicleOf(id);
+    const kit = this.toolsOf(id).planks;
+    const board = kit.board(v);
+    const back = board.length / 2 + v.tuning.wheelRadius;
+    const ahead = board.length / 2;
+    return kit.previewPoses(v, this.probeGroundFor(id)).map((pose) => {
+      const [dx, dz] = [Math.sin(pose.yaw), Math.cos(pose.yaw)];
+      return [
+        pose.x - dx * back,
+        pose.z - dz * back,
+        pose.x + dx * ahead,
+        pose.z + dz * ahead,
+        board.width + RAMP_MARGIN,
+      ];
+    });
+  }
+
+  /**
+   * `probeGroundFor` for the boards' see-through preview (v2.48): the ground as it will be once
+   * laying them has dug the lips they run up against into ramps and filled the holes at their
+   * feet, so the preview shows the boards where they will land.
+   */
+  previewProbeFor(id: string): GroundProbe {
+    const base = this.probeGroundFor(id);
+    const kit = this.toolsOf(id).planks;
+    if (!kit.previewing || kit.carried <= 0) return base;
+    const w = this.washouts;
+    // The pieces to dig, by washout and segment, with the sides dug.
+    const dig = new Map<string, { gi: number; k: number; sides: Set<0 | 1> }>();
+    for (const line of this.rampLines(id))
+      for (const { gully, seg, side } of w.rampPieces(...line)) {
+        const key = `${gully},${seg}`;
+        const e = dig.get(key) ?? { gi: gully, k: seg, sides: new Set<0 | 1>() };
+        e.sides.add(side);
+        dig.set(key, e);
+      }
+    if (dig.size === 0) return base;
+    const pieces = [...dig.values()];
+    return (x, z, fromY) => {
+      let y = base(x, z, fromY);
+      for (const { gi, k, sides } of pieces) {
+        const g = w.gullies[gi];
+        const seg = g.segments[k];
+        const [along, lat] = washoutLocal(g, x, z);
+        if (along < seg.a0 || along >= seg.a1) continue;
+        if (Math.abs(lat) < g.def.gap / 2) {
+          // On the floor: the dug side's hole filled.
+          const now: [number, number] = [w.shapeScour(gi, k, 0), w.shapeScour(gi, k, 1)];
+          const filled: [number, number] = [sides.has(0) ? 0 : now[0], sides.has(1) ? 0 : now[1]];
+          y += holeDepth(g, lat, now) - holeDepth(g, lat, filled);
+          continue;
+        }
+        const side: 0 | 1 = lat < 0 ? 0 : 1;
+        if (!sides.has(side)) continue;
+        const top = lipTopAt(g, seg, side, w.shapeRound(gi, k, side), lat);
+        const ramp = lipTopAt(g, seg, side, RAMP_ROUND, lat);
+        // Only where the ray met the lip itself, not something lying on it.
+        if (top !== null && ramp !== null && Math.abs(y - top) < 0.02) y += ramp - top;
+      }
+      return y;
+    };
   }
 
   /** Lay a vehicle's boards where the preview has them. */

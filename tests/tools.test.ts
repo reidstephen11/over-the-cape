@@ -281,6 +281,42 @@ describe('recovery boards and the CREB ridge washout (v2.40; planks on a test gu
       expect(past()).toBeGreaterThan(3);
       expect(v.tiltDeg()).toBeLessThan(45);
     });
+
+  it('previews the boards on the ramp laying them will dig, where they then land (v2.48)', async () => {
+    const { sim, v, dx, dz } = await gullySetup();
+    v.toggleDiff('front');
+    v.toggleDiff('rear');
+    const pilot = new Autopilot(straightOn(v, dx, dz), 1.4);
+    pilot.lowRange = true;
+    runSim(sim, 25, () => pilot.input(v, DT));
+    runSim(sim, 1.5, { handbrake: true });
+    const kit = sim.toolsOf('p').planks;
+    kit.previewing = true;
+    const undug = kit.previewPoses(v, sim.probeGroundFor('p'));
+    const preview = kit.previewPoses(v, sim.previewProbeFor('p'));
+    expect(sim.placePlanks('p')).toBe(true);
+    // Laid on the step after the dig, at their poses (dropped from 5 cm up) before the physics moves them.
+    runSim(sim, DT, { handbrake: true });
+    expect(kit.placed.length).toBe(4);
+    let moved = 0;
+    kit.placed.forEach((pl, i) => {
+      const b = pl.body.translation();
+      expect(Math.hypot(b.x - preview[i].x, b.y - 0.05 - preview[i].y, b.z - preview[i].z)).toBeLessThan(
+        0.01,
+      );
+      const q = pl.body.rotation();
+      // The board's long axis (local z) in the world: its nose-up pitch.
+      const fy = 2 * (q.y * q.z - q.w * q.x);
+      expect(Math.abs(Math.asin(fy) - preview[i].pitch)).toBeLessThan(0.01);
+      moved = Math.max(
+        moved,
+        Math.abs(undug[i].y - preview[i].y),
+        Math.abs(undug[i].pitch - preview[i].pitch),
+      );
+    });
+    // The lip as it was would have put the front boards somewhere else.
+    expect(moved).toBeGreaterThan(0.05);
+  });
 });
 
 describe('jack, campsite return and light damage (M4)', () => {

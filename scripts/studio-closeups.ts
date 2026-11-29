@@ -17,7 +17,7 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('pageerror', (e) => console.log(`[pageerror] ${e.message}`));
-await page.goto(`${url}scripts/studio/?vehicle=${vehicle}`);
+await page.goto(`${url}scripts/studio/?vehicle=${vehicle}&planks=${process.env.PLANKS ?? 4}`);
 await page.waitForFunction(() => window.studio?.ready === true, null, { timeout: 120_000 });
 for (const view of views) {
   const [name, numbers] = view.split(':');
