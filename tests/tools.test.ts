@@ -282,7 +282,7 @@ describe('recovery boards and the CREB ridge washout (v2.40; planks on a test gu
       expect(v.tiltDeg()).toBeLessThan(45);
     });
 
-  it('previews the boards on the ramp laying them will dig, where they then land (v2.48)', async () => {
+  it('previews the boards on the ramp laying them will dig, where they then land (v2.49)', async () => {
     const { sim, v, dx, dz } = await gullySetup();
     v.toggleDiff('front');
     v.toggleDiff('rear');

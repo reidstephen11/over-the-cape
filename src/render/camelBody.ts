@@ -1354,7 +1354,7 @@ export function buildCamelPlank(index: number): THREE.BufferGeometry {
   // its outer face; the outer one stands on the inner one's rails.
   const D = 0.0295;
   const marks = new StowMarks(b);
-  // v2.48: the boards go one at a time, the outer one first.
+  // v2.49: the boards go one at a time, the outer one first.
   for (const k of [0, 1])
     marks.mark(k === 0 ? Stow.Always : Stow.Pair, () => {
       const o = k * D;

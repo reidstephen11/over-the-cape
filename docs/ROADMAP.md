@@ -14,8 +14,8 @@ The owner's direction (November 2026): the game is at its best when you pick a l
 The v2.39 reviewer, looking at renders made for the wheels, found these in parts that update did not touch. Each needs the vehicle rules in CLAUDE.md (renders before and after, close-ups, a second look).
 
 - **The Range Rover's boot spare strap** (`src/render/rangieGear.ts`) ends at the tyre's edges with nothing holding it: take it down to an eye on the floor and over the top to the side wall. The tyre's edge also meets the folded rear seat.
-- **The box trailer's jockey wheel** (`src/render/trailerView.ts`) meets its post at the top of the tyre: give it a fork down to the hub.
-- **The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.
+- ~~**The box trailer's jockey wheel** (`src/render/trailerView.ts`) meets its post at the top of the tyre: give it a fork down to the hub.~~ Fixed in v2.49.
+- ~~**The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.~~ Fixed in v2.49.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
 # Browser tests failing since before v2.40
@@ -35,11 +35,19 @@ Run on their own (not alongside 4WD Simulator's, which shares the preview server
 Seen in renders made for the stowed boards, in parts that update did not touch:
 
 - The roof spare overlaps the rack's rear right corner on the MQ Patrol, the 60 Series and the Range Rover (a rack bar crosses its tread).
-- The Unimog's rack feet stand on the canvas tilt; its side spare lies partly against the canvas; a step frame passes in front of a side box.
+- ~~The Unimog's rack feet stand on the canvas tilt; its side spare lies partly against the canvas; a step frame passes in front of a side box.~~ Fixed in v2.49 (the step frame was checked from above: it stands 0.35 m ahead of the box, clear of it).
 - The Troop Carrier's roof spare straps are square loops wider than the tyre.
 - The LC79's spare clamp bar has no post at either end.
 - The Perentie's rack has a lengthwise bar on the left only.
-- From the v2.48 review: on the Troop Carrier and the LC79 the right-hand recovery boards overlap the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.
+- From the v2.49 review: on the Troop Carrier and the LC79 the right-hand recovery boards overlap the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.
+
+# Vehicle faults found in the v2.49 review
+
+Seen in renders made for the trailer and Unimog fixes, in parts that update did not touch:
+
+- The Unimog's right cab step sits close over the flat spare under the tray, and the left step's front edge is close to the front tyre.
+- The No. 5's prop leg passes through the drawbar with no clamp round it, and stands a little above its foot plate.
+- The No. 5's spare's tread meets its bracket on the drawbar.
 
 # The Telegraph Track (Episode 2)
 
@@ -118,4 +126,4 @@ Episode 4 (the Frenchmans diesel delivery with a trailer) was removed in v0.73. 
 
 - **Body clearance through full suspension travel.** v1.65 removes the ute crossmember, MQ inner trim and Range Rover load-floor/seat intersections at moderate articulation, with tyre-volume regression checks. Before adding unsprung axle bodies, check every vehicle’s full-bump and full-steering envelope and tune body clearance and travel together; shortening the ute’s travel alone stopped its knoll rock climb. v1.78 measured one case with rays through the tyres: at full lock the front tyres meet the shared suspension's drawn front dampers and their mount struts (`chassis-suspension-mounts`, `damper-0/1` in `src/render/vehicleSuspension.ts`) on the Hilux, the HJ60 and the SR5 Xtra Cab alike. The Xtra Cab's own body is clear at full bump and full lock (`tests/xtracab.test.ts`); the dampers' place is shared by every leaf-sprung vehicle.
 
-- **Washout wear, follow-ups (v2.42, v2.45, v2.47).** (1) The boards' preview shows the ramp to come since v2.48. (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square. (4) Once dug, the floor in the gap is drawn plain, without the ground's texture, and the old puddle at the sand washout still draws at its own level.
+- **Washout wear, follow-ups (v2.42, v2.45, v2.47).** (1) The boards' preview shows the ramp to come since v2.49. (2) The smaller washouts in `rough: { washouts }` are dips in the ground with no sheer edge, so they do not wear. (3) The wear is kept through restarts from camp but not in the save: a reload starts the washouts square. (4) Once dug, the floor in the gap is drawn plain, without the ground's texture, and the old puddle at the sand washout still draws at its own level.

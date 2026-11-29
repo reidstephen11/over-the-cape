@@ -16,7 +16,7 @@ A 6×4's box is its name; the rest is the game's choice, checked against the pho
 | Tyres      | 13-inch wheels                          | 0.6 m across                                       |
 | Tare, ATM  | about 200–250 kg empty, 750 kg unbraked | 240 kg, 750 kg                                     |
 
-**Check these first.** The mudguards and their angled ends, the tailgate's hinge line and latches, the tape and the lamp bar were matched to `rear-34-galvanised.jpg` in v0.49. The box's height and the drawbar's length are judged, not measured.
+**Check these first.** The mudguards and their angled ends, the tailgate's hinge line and latches, the tape and the lamp bar were matched to `rear-34-galvanised.jpg` in v0.49. The box's height and the drawbar's length are judged, not measured. Since v2.48 the jockey wheel sits in a fork down to its axle, and the safety chains hang slack from the A-frame to eyes on the coupling.
 
 ## Gaps
 

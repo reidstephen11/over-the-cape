@@ -1169,7 +1169,7 @@ export class Simulation {
   }
 
   /**
-   * `probeGroundFor` for the boards' see-through preview (v2.48): the ground as it will be once
+   * `probeGroundFor` for the boards' see-through preview (v2.49): the ground as it will be once
    * laying them has dug the lips they run up against into ramps and filled the holes at their
    * feet, so the preview shows the boards where they will land.
    */
