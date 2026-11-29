@@ -800,16 +800,26 @@ function rear(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   // the middle rail. Until v2.48 its top half lay against the canvas and its bottom hung below
   // the dropside with nothing behind it; now its top is below the canvas's hem.
   const { x: sx, y: sy, z: sz } = UNIMOG_SIDE_SPARE;
-  const fx = -1.21,
+  const fx = -1.201,
     rail = { front: 0.55, back: 1.12 },
     uprights = [0.57, 0.93];
   for (const y of [1.08, 0.55, 0.22])
-    b.block(fx, y, (rail.front + rail.back) / 2, 0.04, 0.04, rail.back - rail.front, black, M.Metal, Z.Sides);
+    b.block(
+      fx,
+      y,
+      (rail.front + rail.back) / 2,
+      0.028,
+      0.04,
+      rail.back - rail.front,
+      black,
+      M.Metal,
+      Z.Sides,
+    );
   for (const z of uprights) {
-    b.block(fx, 0.655, z, 0.04, 0.91, 0.04, black, M.Metal, Z.Sides);
-    b.block((fx + 0.02 - 0.51) / 2, 0.55, z, -0.51 - fx - 0.02, 0.05, 0.05, black, M.Metal, Z.Trim);
+    b.block(fx, 0.655, z, 0.028, 0.91, 0.04, black, M.Metal, Z.Sides);
+    b.block((fx + 0.014 - 0.51) / 2, 0.55, z, -0.51 - fx - 0.014, 0.05, 0.05, black, M.Metal, Z.Trim);
   }
-  for (const z of [0.65, 0.85]) b.block(-1.17, 1.08, z, 0.04, 0.05, 0.04, black, M.Metal, Z.Sides);
+  for (const z of [0.65, 0.85]) b.block(-1.1685, 1.08, z, 0.037, 0.05, 0.04, black, M.Metal, Z.Sides);
   const plate = sx + 0.148;
   b.block(plate + 0.016, sy, sz, 0.032, 0.26, 0.26, black, M.Metal, Z.Sides, 0.01);
   b.tag = Z.Sides;

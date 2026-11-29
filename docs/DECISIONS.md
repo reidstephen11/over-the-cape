@@ -3350,3 +3350,9 @@ It also reported faults in parts not touched here, now on the roadmap: the right
 **Studio close-ups** (`scripts/studio-closeups.ts`) now take `trailer:box6x4` or `trailer:no5` in place of the vehicle id, as `studio-shots.ts` does.
 
 **Not yet.** 4WD Simulator carries these files; adding that repository to this session was refused by the permission check, so the copy across waits for the owner.
+
+## v2.49: the Unimog back inside its width
+
+The full unit run after v2.48 failed one test: `tests/unimog.test.ts` measures the body at most 3.2 m across, and v2.48's side spare, set 2 cm further out (x −1.41), made it 3.216 m. The test stays as it is; the spare goes back to x −1.39, where it was before v2.48, still at 0.57 m up and z 0.66. To keep its inner face clear (`tests/spares.test.ts`), the parts behind it are thinner: the carrier's rails and uprights are 28 mm deep (were 40), its frame 1.187 to 1.215 m from the middle, and the rack's posts are 36 mm square at 1.193 m, in pockets that end 1.215 m out, 7 mm inside the tyre's inner face. The posts are still 9 mm clear of the canvas. Nothing else moved. Both tests pass, and the full suite on v2.48 had no other failure.
+
+Rendered again (studio set and close-ups of the spare, its frame, and the rack's posts and pockets) and given to a reviewer subagent with only the render paths.
