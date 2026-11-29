@@ -41,6 +41,14 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 - The Perentie's rack has a lengthwise bar on the left only.
 - The stowed boards go and come back a pair at a time (three carried shows four).
 
+# Vehicle faults found in the v2.48 review
+
+Seen in renders made for the trailer and Unimog fixes, in parts that update did not touch:
+
+- The Unimog's right cab step sits close over the flat spare under the tray, and the left step's front edge is close to the front tyre.
+- The No. 5's prop leg passes through the drawbar with no clamp round it, and stands a little above its foot plate.
+- The No. 5's spare's tread meets its bracket on the drawbar.
+
 # The Telegraph Track (Episode 2)
 
 The owner asked for a second level, shorter and harder than the CREB. It is built in three stages from `docs/PLAN-telegraph.md`: stage 1 (the level, playable end to end) in v1.96; stage 2 in v1.99; stage 3 (the Dulhunty gauging station side trip and thicker creek forest) in v2.00, built before the owner's play test, so polish from that test is still to come.
