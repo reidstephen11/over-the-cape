@@ -76,11 +76,15 @@ test.describe('phone held upright', () => {
     await lowGraphics(page);
     await page.goto('/?surprises=off&track=reopened');
     await waitReady(page);
-    await drivingScreen(page);
-    // The prompt stays in the band under the dials, above the road and the car. Measured at
-    // once: the first prompt ("Start the engine") goes when the engine is running.
+    // The prompt stays in the band under the dials, above the road and the car. Measured before
+    // the drive: the engine starts switched off, and its prompt ("Start the engine") stays until
+    // the pedal is pressed, then goes.
+    await page.evaluate(() => window.__game!.teleport(-33, 2428, 5));
+    await waitSim(page, 1);
+    await expect(page.locator('.prompt').first()).toBeVisible();
     const prompt = (await page.locator('.prompt').first().boundingBox())!;
     expect(prompt.y + prompt.height, '.prompt').toBeLessThan(844 * 0.3);
+    await drivingScreen(page);
     await shot(page, 'uiSize', 'portrait-driving');
     expect(under(await drawnText(page), 12)).toEqual([]);
     const small = await page.evaluate(() =>
