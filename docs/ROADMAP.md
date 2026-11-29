@@ -39,6 +39,7 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 - The Troop Carrier's roof spare straps are square loops wider than the tyre.
 - The LC79's spare clamp bar has no post at either end.
 - The Perentie's rack has a lengthwise bar on the left only.
+- From the v2.48 review: on the Troop Carrier and the LC79 the right-hand recovery boards overlap the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.
 
 # The Telegraph Track (Episode 2)
 
