@@ -75,14 +75,15 @@ export async function lowGraphics(page: Page): Promise<void> {
  * touch screen a history note stops the game until it's tapped, so tap any that shows.
  */
 export async function waitEngine(page: Page): Promise<void> {
-  // The engine is off on arrival until the pedal is pressed: start it as the pedal would.
-  await page.evaluate(() => {
-    if (window.__game!.vehicle().engineOff) window.__game!.startEngine();
-  });
+  // The engine is off on arrival until the pedal is pressed: start it as the pedal would. Keep
+  // checking while waiting: just after a restart from camp the engine still reads as running
+  // for a moment, and the restart switches it off after that.
   await page.waitForFunction(
     () => {
       document.querySelector<HTMLElement>('.history-card.reading')?.click();
-      return window.__game!.vehicle().engineRunning;
+      const v = window.__game!.vehicle();
+      if (v.engineOff) window.__game!.startEngine();
+      return v.engineRunning && !v.engineOff;
     },
     null,
     { timeout: 300_000, polling: 100 },

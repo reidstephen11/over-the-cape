@@ -149,7 +149,8 @@ test.describe('phone', () => {
     await expect(page.locator('.tool-menu')).toBeVisible();
     await expect(controls).toBeHidden();
     await shot(page, 'touch', 'tool-menu');
-    await f.tap('.tool-ring');
+    // Anywhere on the menu off the tools closes it (the ring this tapped went in v1.9x's redesign).
+    await f.tap('.tool-heading');
     await expect(page.locator('.tool-menu')).toBeHidden();
     await expect(controls).toBeVisible();
 
@@ -252,24 +253,39 @@ test.describe('phone', () => {
     await expect(page.locator('.touch-controls')).toHaveClass(/stick-drive/);
     await expect(page.locator('.touch-stick')).toHaveAttribute('aria-label', 'Steer, throttle and brake');
 
+    // The engine starts switched off and the first press only turns it over: start it, so
+    // the car is rolling (over 0.5 m/s) when the stick comes back, which then brakes. Below
+    // that speed pulling back reverses, as the automatic does. Half a second's drive: two
+    // seconds took it into the trees ahead of the camp, and it bounced back off them.
+    await page.evaluate(() => window.__game!.startEngine());
+    await waitSim(page, 1);
     const f = await fingers(page);
     await f.press(1, '.touch-stick-base');
     await f.move(1, '.touch-stick-base', 0, -80);
-    await waitSim(page, 1);
+    await waitSim(page, 0.5);
     const forward = await page.evaluate(() => window.__game!.vehicle());
     expect(forward.throttle).toBeGreaterThan(0.5);
     expect(forward.brake).toBe(0);
-    await f.lift(1);
-    await waitSim(page, 0.2);
-    expect((await page.evaluate(() => window.__game!.vehicle())).throttle).toBe(0);
-
-    await f.press(1, '.touch-stick-base');
+    // The test's waits are in game time, which can run well ahead of real time between looks,
+    // so slide the thumb straight back without lifting it (as a driver does) and poll for the
+    // first moment it shows: still rolling forward, the car brakes.
     await f.move(1, '.touch-stick-base', 0, 80);
-    await waitSim(page, 0.5);
-    const back = await page.evaluate(() => window.__game!.vehicle());
-    expect(back.throttle).toBe(0);
-    expect(back.brake).toBeGreaterThan(0.5);
+    await expect
+      .poll(
+        async () => {
+          const v = await page.evaluate(() => window.__game!.vehicle());
+          if (v.brake <= 0.5) return 'waiting';
+          return v.throttle === 0 && v.speed > 0.5
+            ? 'brakes'
+            : `brake ${v.brake} throttle ${v.throttle} speed ${v.speed}`;
+        },
+        { intervals: [20], timeout: 10_000 },
+      )
+      .toBe('brakes');
+    // Let go: no throttle.
     await f.lift(1);
+    await waitSim(page, 0.1);
+    expect((await page.evaluate(() => window.__game!.vehicle())).throttle).toBe(0);
     expect(errors).toEqual([]);
   });
 

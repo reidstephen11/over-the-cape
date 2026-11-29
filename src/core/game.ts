@@ -2061,7 +2061,7 @@ export class Game {
     this.delivery.render(between);
     this.model.applyCondition(v.condition);
     this.model.setPlanksOnRack(tools.planks.carried);
-    this.toolsView.update(v, tools, this.sim.probeGroundFor(LOCAL_VEHICLE), this.clock, between);
+    this.toolsView.update(v, tools, this.sim.previewProbeFor(LOCAL_VEHICLE), this.clock, between);
     this.view.particles.update(v, this.loop.paused ? 0 : frameDt);
     if (this.freeCamOn) this.freeCam.update(frameDt);
     // The headset's seat follows the car even while a note stops the game.

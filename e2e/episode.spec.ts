@@ -33,15 +33,16 @@ test('camps save the run; the clock, an empty tank, a flat with no spare and the
   await expect.poll(async () => (await episode(page)).camp, { timeout: 120_000 }).toBe('roaring-meg-camp');
   const campHour = (await episode(page)).hour;
 
-  // Dark falls: the episode is over, and restarting puts the clock back to the camp's.
-  await page.evaluate(() => window.__game!.setHour(18.3));
+  // Past 8 pm (dark at 6:15 and the headlight grace after it) the episode is over, and
+  // restarting puts the clock back to the camp's.
+  await page.evaluate(() => window.__game!.setHour(20.1));
   await expect
     .poll(() => page.evaluate(() => window.__game!.result()), { timeout: 60_000 })
     .toEqual({
       open: true,
       title: 'Episode over',
     });
-  await expect(page.locator('.result-card')).toContainText('Dark caught you');
+  await expect(page.locator('.result-card')).toContainText('Eight o’clock and still short of the Lions Den');
   await shot(page, 'episode', 'episode-over');
   await page.evaluate(() => window.__game!.pickResult('restart'));
   await expect.poll(async () => (await episode(page)).status, { timeout: 60_000 }).toBe('driving');
