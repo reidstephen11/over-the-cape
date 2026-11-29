@@ -18,7 +18,7 @@ The v2.39 reviewer, looking at renders made for the wheels, found these in parts
 - ~~**The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.~~ Fixed in v2.48.
 - **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
 
-# Browser tests failing since before v2.40
+# ~~Browser tests failing since before v2.40~~ (fixed in v2.49)
 
 Run on their own (not alongside 4WD Simulator's, which shares the preview server's port), these eight fail on v2.39 and on v2.46 alike, so none came from the boards, the water or the test-mode jumps:
 

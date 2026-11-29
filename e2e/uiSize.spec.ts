@@ -95,9 +95,11 @@ test.describe('phone held upright', () => {
         .map(({ r, label }) => `${label} ${Math.round(r.width)}×${Math.round(r.height)}`),
     );
     expect(small).toEqual([]);
-    // So does the note, once it has settled to its size in the band.
+    // The note, settled to its title, stays in the top third. With a prompt showing it sits
+    // below the prompt row by design (v1.80), at the right, so it ends a little lower than the
+    // prompt (32% of the height in v2.47) while staying clear of the road and the car.
     const note = (await page.locator('.history-card').first().boundingBox())!;
-    expect(note.y + note.height, '.history-card').toBeLessThan(844 * 0.3);
+    expect(note.y + note.height, '.history-card').toBeLessThan(844 / 3);
     await page.evaluate(() => window.__game!.setInput(null));
     expect(errors).toEqual([]);
   });

@@ -266,28 +266,26 @@ test.describe('phone', () => {
     const forward = await page.evaluate(() => window.__game!.vehicle());
     expect(forward.throttle).toBeGreaterThan(0.5);
     expect(forward.brake).toBe(0);
-    await f.lift(1);
-    await waitSim(page, 0.1);
-    expect((await page.evaluate(() => window.__game!.vehicle())).throttle).toBe(0);
-
     // The test's waits are in game time, which can run well ahead of real time between looks,
-    // so poll for the first moment the pulled-back stick shows: rolling forward, it brakes.
-    await f.press(1, '.touch-stick-base');
+    // so slide the thumb straight back without lifting it (as a driver does) and poll for the
+    // first moment it shows: still rolling forward, the car brakes.
     await f.move(1, '.touch-stick-base', 0, 80);
     await expect
       .poll(
         async () => {
           const v = await page.evaluate(() => window.__game!.vehicle());
-          return v.brake > 0.5
-            ? v.throttle === 0 && v.speed > 0.5
-              ? 'brakes'
-              : `brake ${v.brake} throttle ${v.throttle} speed ${v.speed}`
-            : 'waiting';
+          if (v.brake <= 0.5) return 'waiting';
+          return v.throttle === 0 && v.speed > 0.5
+            ? 'brakes'
+            : `brake ${v.brake} throttle ${v.throttle} speed ${v.speed}`;
         },
         { intervals: [20], timeout: 10_000 },
       )
       .toBe('brakes');
+    // Let go: no throttle.
     await f.lift(1);
+    await waitSim(page, 0.1);
+    expect((await page.evaluate(() => window.__game!.vehicle())).throttle).toBe(0);
     expect(errors).toEqual([]);
   });
 

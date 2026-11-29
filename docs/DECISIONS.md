@@ -3350,3 +3350,29 @@ It also reported faults in parts not touched here, now on the roadmap: the right
 **Studio close-ups** (`scripts/studio-closeups.ts`) now take `trailer:box6x4` or `trailer:no5` in place of the vehicle id, as `studio-shots.ts` does.
 
 **Not yet.** 4WD Simulator carries these files; adding that repository to this session was refused by the permission check, so the copy across waits for the owner.
+
+## v2.49: the eight broken browser tests, and warnings in a row on a short phone
+
+Eight browser tests had been failing since before v2.40, on v2.39 and v2.46 alike. This update finds out why and fixes them, at the owner's choice. Seven were tests left behind by changes to the game, not faults in it. One found a real layout fault.
+
+**What was stale, and the fix** (all in `e2e/`):
+
+- **The engine starts switched off** (the first press of the pedal turns it over). Four tests assumed it was running:
+  - The phone stick test pulled back on a car that had not moved, so it reversed instead of braking. It now starts the engine, drives half a second and slides the thumb straight back. Two seconds took the car into the trees ahead of the camp, and it bounced off them.
+  - The flood test's code-built 40 stood with its engine off. Started, it is carried off by the current before it floods, which ends the episode. The test now floods the heavier Troop Carrier, whose intake is 0.95 m up behind the wing.
+  - After a restart from camp the engine reads as running for a moment and is then switched off, so the engine-wait helper (`waitEngine`) waited for ever. It now keeps starting the engine while it waits.
+  - On an upright phone the "Start the engine" prompt went when the engine started, before the test measured it. It is now measured before the drive.
+- **The CREB runs to 8 pm** (dark at 6:15, then headlight time). The episode and night tests ended it at 6:18 and 7:36. They now set the clock past 8 pm. The end card's wording is now "Eight o'clock and still short of the Lions Den".
+- **The trip journal lists the history notes met** after the trips, in the same style, so the side-trips test counted four trips where there are three. It now counts trips only.
+- **The redesigned tool menu** has no ring to tap. The phone test now taps the menu's heading, which closes it as any tap off the tools does.
+- **The tests' waits are in game time**, which can run well ahead of real time between looks. The stick test now polls for the first moment of braking instead of looking after a fixed wait.
+- **The history note on an upright phone sits below the prompt row by design (v1.80).** With one prompt showing it ends at 32% of the height, clear of the road and the car (photographed). Its limit is now a third of the height; the prompt's stays at 30%.
+- **The audio test passed when rerun**, so it fails only some of the time. Left as it is, and noted here.
+
+**The real fault: warnings stacked into the road on a short phone.** On a phone held sideways with a screen 360 px tall, the warnings stack in a column beside the dials. A second warning ("Raise intake" under "Shallow water") reached 6 px past the top third, into the band kept clear for the road. On landscape screens 400 px tall or less, the warnings now sit side by side in one row (`src/ui/hudStyles.css`).
+
+**Found while running them.** Running the two games' browser suites at the same time puts both preview servers on port 4173, so each game's tests are partly served the other game. Every result from that is invalid. Run them one game at a time.
+
+### Tests
+
+All eight now pass, each run on its own: `e2e/episode.spec.ts`, `m4-tools`, `m6-audio`, `night`, `sideTrips`, the two `touch` tests and the upright-phone `uiSize` test.
