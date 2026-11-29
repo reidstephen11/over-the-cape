@@ -39,6 +39,9 @@ import type { SurprisePlan } from './world/surprisePlan';
 import { StuckVehicle, type StuckVehicleDef } from './stuckVehicle';
 import { ChurnMap } from './world/churn';
 import { WashoutWear } from './world/washoutWear';
+
+/** The ramp dug for a board is this much wider than the board (m): the tyre on it, and a little either side. */
+const RAMP_MARGIN = 0.5;
 import { floorMesh, holeDepth, lipHull, scourDepth, washoutLocal } from './world/washoutShape';
 import { poseBehind, Trailer, type TrailerEvent } from './trailer';
 import { DRUM, canCouple, trailers, trailerTuning, type TrailerTuning } from '../data/trailers';
@@ -163,6 +166,8 @@ export class Simulation {
    * it), with the area of 1 m samples changed, so the drawing can remake that patch.
    */
   groundVersion = 0;
+  /** Vehicles whose boards go down after this step, once the washout dug for them is in the world. */
+  private readonly pendingBoards = new Set<string>();
   groundChanged: { ix0: number; iz0: number; ix1: number; iz1: number } | null = null;
   /** Ground samples cut deeper than the terrain's own, by index (m); the terrain is left as it is. */
   readonly groundCuts = new Map<number, number>();
@@ -892,6 +897,8 @@ export class Simulation {
       this.buildWashout(gi, box);
     }
     this.physics.step();
+    for (const id of this.pendingBoards) if (this.vehicles.has(id)) this.layBoards(id);
+    this.pendingBoards.clear();
     for (const t of this.trailers.values()) {
       for (const event of t.postStep(dt, this.damage)) {
         if (event.type === 'drumLoose') this.spillDrum(t);
@@ -1129,10 +1136,39 @@ export class Simulation {
 
   placePlanks(id: string): boolean {
     const tools = this.toolsOf(id);
+    if (tools.planks.carried <= 0) return false;
+    // Where a board runs up against a washout's lip, the lip is dug into a ramp under it first
+    // (v2.47); the boards then go down on the next step, once the dug lip is in the world.
+    const v = this.vehicleOf(id);
+    const board = tools.planks.board(v);
+    let dug = false;
+    for (const pose of tools.planks.previewPoses(v, this.probeGroundFor(id))) {
+      const [dx, dz] = [Math.sin(pose.yaw), Math.cos(pose.yaw)];
+      // From under the tread (the board's near end, less a wheel's reach) to its far end.
+      const back = board.length / 2 + v.tuning.wheelRadius;
+      const ahead = board.length / 2;
+      if (
+        this.washouts.digRamp(
+          pose.x - dx * back,
+          pose.z - dz * back,
+          pose.x + dx * ahead,
+          pose.z + dz * ahead,
+          board.width + RAMP_MARGIN,
+        )
+      )
+        dug = true;
+    }
+    if (dug) this.pendingBoards.add(id);
+    else this.layBoards(id);
+    return true;
+  }
+
+  /** Lay a vehicle's boards where the preview has them. */
+  private layBoards(id: string): void {
+    const tools = this.toolsOf(id);
     const n = tools.planks.carried;
-    const ok = tools.planks.place(this.vehicleOf(id), this.physics, this.probeGroundFor(id));
-    if (ok) this.toolEvent(id, { type: 'planksPlaced', count: n });
-    return ok;
+    if (tools.planks.place(this.vehicleOf(id), this.physics, this.probeGroundFor(id)))
+      this.toolEvent(id, { type: 'planksPlaced', count: n });
   }
 
   recallPlanks(id: string): void {

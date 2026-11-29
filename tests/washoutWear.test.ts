@@ -19,6 +19,7 @@ import {
   ROUND_PER_M,
   SHARPEN_PER_S,
   DIG_PER_S,
+  RAMP_ROUND,
   SHOWS_FROM,
   WashoutWear,
 } from '../src/sim/world/washoutWear';
@@ -99,6 +100,26 @@ describe('the wear rules', () => {
     expect(w.dug(0)).toBe(false);
     for (let t = 0; t < 8; t += DT) w.work(2, x, z, ...toSide0, 1, 0, 1, DT);
     expect(w.dug(0)).toBe(true);
+  });
+
+  it('digs a ramp into the lip a board is laid against, and fills the hole at its foot', () => {
+    const w = new WashoutWear(world.features.gullies);
+    w.set(0, mid, 0, 0.2);
+    w.setScour(0, mid, 0, 1);
+    // A board from mid-gap up onto the side-0 lip, as one laid ahead of a tyre at the far wall.
+    const [x0, z0] = at(0.3);
+    const [x1, z1] = at(-(half + 1));
+    expect(w.digRamp(x0, z0, x1, z1, 0.8)).toBe(true);
+    expect(w.round(0, mid, 0)).toBe(RAMP_ROUND);
+    expect(w.scour(0, mid, 0)).toBe(0);
+    // The lip behind it is left alone, and so is a board laid along the washout.
+    expect(w.round(0, mid, 1)).toBe(0);
+    const s = g.segments[mid + 3];
+    const [ax, az] = washoutPoint(g, s.a0, 0);
+    const [bx, bz] = washoutPoint(g, s.a1, 0);
+    expect(w.digRamp(ax, az, bx, bz, 0.8)).toBe(false);
+    // Dug already: nothing more to do.
+    expect(w.digRamp(x0, z0, x1, z1, 0.8)).toBe(false);
   });
 
   it('works the lip the wheel is driving at, not the one behind it', () => {

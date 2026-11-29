@@ -31,6 +31,10 @@ export const SHOWS_FROM = 0.1;
  * some sand but leaves no hole. About nine seconds of hard spinning.
  */
 export const HOLE_FROM = 0.35;
+/** How round recovery boards leave the lip they are laid against: dug into a ramp under them (v2.47). */
+export const RAMP_ROUND = 1;
+/** A board reaching this far onto a lip past its edge (m) has the lip dug under it. */
+const RAMP_REACH = 0.3;
 /** A quarter throttle or more pushes as hard as it can without spinning. */
 const PUSH_THROTTLE = 0.25;
 /** Above this throttle, a stalled wheel is driven hard enough to dig rather than push. */
@@ -65,11 +69,6 @@ export class WashoutWear {
   private readonly dugNow: number[][][];
   private readonly dugBuilt: number[][][];
   private readonly pieces = new Map<number, WashoutPiece>();
-  /**
-   * Whether spinning wheels dig holes (v2.45). The recovery-board tests switch it off: they
-   * check the boards on an undug washout, and the boards are not yet reliable out of a hole.
-   */
-  holes = true;
   /** The ground's collider: a wheel on it inside a washout's gap is on the floor. */
   terrainHandle = -1;
   /**
@@ -126,6 +125,47 @@ export class WashoutWear {
   set(gully: number, seg: number, side: 0 | 1, round: number): void {
     this.now[gully][seg][side] = clamp01(round);
     this.settle(gully, seg);
+  }
+
+  /**
+   * Recovery boards laid from (x0, z0) to (x1, z1), along the way the tyre will drive (v2.47):
+   * where the board runs up against a washout's lip, that lip is dug down into a ramp under it
+   * and the hole at its foot filled, as a driver does with a shovel before setting boards.
+   * Returns whether anything was dug.
+   */
+  digRamp(x0: number, z0: number, x1: number, z1: number, width: number): boolean {
+    let dug = false;
+    const len = Math.hypot(x1 - x0, z1 - z0) || 1;
+    const [ux, uz] = [(x1 - x0) / len, (z1 - z0) / len];
+    this.gullies.forEach((g, gi) => {
+      const half = g.def.gap / 2;
+      // Which way across the washout the board runs: it digs only the lip it climbs.
+      const across = -ux * g.dirZ + uz * g.dirX;
+      if (Math.abs(across) < 0.3) return;
+      const side: 0 | 1 = across < 0 ? 0 : 1;
+      const sgn = side === 0 ? -1 : 1;
+      const hit = new Set<number>();
+      for (let s = 0; s <= len; s += 0.05)
+        for (const off of [-width / 2, 0, width / 2]) {
+          const x = x0 + ux * s - uz * off;
+          const z = z0 + uz * s + ux * off;
+          const [along, lat] = washoutLocal(g, x, z);
+          // In the gap, or on the climbed lip within the ramp's run of its edge.
+          const out = lat * sgn - half;
+          if (out < -2 * half || out > RAMP_REACH) continue;
+          const k = g.segments.findIndex((seg) => along >= seg.a0 && along < seg.a1);
+          if (k >= 0) hit.add(k);
+        }
+      for (const k of hit) {
+        if (this.now[gi][k][side] < RAMP_ROUND || this.dugNow[gi][k][side] > 0) {
+          this.now[gi][k][side] = Math.max(this.now[gi][k][side], RAMP_ROUND);
+          this.dugNow[gi][k][side] = 0;
+          this.settle(gi, k);
+          dug = true;
+        }
+      }
+    });
+    return dug;
   }
 
   register(handle: number, piece: WashoutPiece): void {
@@ -224,7 +264,7 @@ export class WashoutWear {
     const rolling = onFloor ? 0 : ROUND_PER_M * Math.abs(speed) * (1 - Math.min(1, spin));
     const change = rolling + pushing - SHARPEN_PER_S * digging;
     // A wheel spinning at the foot digs the hole; one scrabbling on the edge throws earth into it.
-    const dig = this.holes ? DIG_PER_S * digging * (onFloor ? 1 : 0.5) : 0;
+    const dig = DIG_PER_S * digging * (onFloor ? 1 : 0.5);
     if (change === 0 && dig === 0) return;
     // The edge gives way over more than a tyre's width: half as much either side.
     const segs = this.now[gi];
