@@ -86,12 +86,13 @@ test('M4: winch, planks, jack, flooding, dirt and dents', async ({ page }) => {
   await shot(page, 'M4', 'righted-by-jack');
 
   // --- Engine flooding in the deep water of the Daintree River ---
-  // The FJ40 breathes through its snorkel since v2.38 and wades this; the code-built 40 has
-  // only the wing intake and floods. On the deep line at the crossing, nose into the current
-  // so it isn't carried off.
-  await page.evaluate(() => window.__game!.setVehicle('forty'));
+  // The FJ40 breathes through its snorkel since v2.38 and wades this. The Troop Carrier has its
+  // intake behind the wing, 0.95 m up, and floods; the code-built 40, lighter, is carried off by
+  // the current first, which ends the episode before the engine floods. On the deep line at the
+  // crossing, nose into the current. A changed vehicle starts with its engine off, and an engine
+  // that isn't running can't flood.
+  await page.evaluate(() => window.__game!.setVehicle('troopy'));
   await waitSim(page, 1);
-  // A changed vehicle starts with its engine off, and an engine that isn't running can't flood.
   await page.evaluate(() => window.__game!.startEngine());
   await page.evaluate(() => window.__game!.teleport(-25, 2238, 270));
   await page.waitForFunction(

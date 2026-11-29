@@ -77,12 +77,10 @@ test.describe('phone held upright', () => {
     await page.goto('/?surprises=off&track=reopened');
     await waitReady(page);
     await drivingScreen(page);
-    // The prompt and the note stay in the band under the dials, above the road and the car.
-    // Measured at once: the first prompt ("Start the engine") goes when the engine is running.
-    for (const sel of ['.prompt', '.history-card']) {
-      const box = (await page.locator(sel).first().boundingBox())!;
-      expect(box.y + box.height, sel).toBeLessThan(844 * 0.3);
-    }
+    // The prompt stays in the band under the dials, above the road and the car. Measured at
+    // once: the first prompt ("Start the engine") goes when the engine is running.
+    const prompt = (await page.locator('.prompt').first().boundingBox())!;
+    expect(prompt.y + prompt.height, '.prompt').toBeLessThan(844 * 0.3);
     await shot(page, 'uiSize', 'portrait-driving');
     expect(under(await drawnText(page), 12)).toEqual([]);
     const small = await page.evaluate(() =>
@@ -93,6 +91,9 @@ test.describe('phone held upright', () => {
         .map(({ r, label }) => `${label} ${Math.round(r.width)}×${Math.round(r.height)}`),
     );
     expect(small).toEqual([]);
+    // So does the note, once it has settled to its size in the band.
+    const note = (await page.locator('.history-card').first().boundingBox())!;
+    expect(note.y + note.height, '.history-card').toBeLessThan(844 * 0.3);
     await page.evaluate(() => window.__game!.setInput(null));
     expect(errors).toEqual([]);
   });

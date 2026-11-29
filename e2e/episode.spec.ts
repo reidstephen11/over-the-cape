@@ -42,7 +42,7 @@ test('camps save the run; the clock, an empty tank, a flat with no spare and the
       open: true,
       title: 'Episode over',
     });
-  await expect(page.locator('.result-card')).toContainText('Dark caught you');
+  await expect(page.locator('.result-card')).toContainText('Eight o’clock and still short of the Lions Den');
   await shot(page, 'episode', 'episode-over');
   await page.evaluate(() => window.__game!.pickResult('restart'));
   await expect.poll(async () => (await episode(page)).status, { timeout: 60_000 }).toBe('driving');

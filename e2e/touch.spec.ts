@@ -149,7 +149,8 @@ test.describe('phone', () => {
     await expect(page.locator('.tool-menu')).toBeVisible();
     await expect(controls).toBeHidden();
     await shot(page, 'touch', 'tool-menu');
-    await f.tap('.tool-ring');
+    // Anywhere on the menu off the tools closes it (the ring this tapped went in v1.9x's redesign).
+    await f.tap('.tool-heading');
     await expect(page.locator('.tool-menu')).toBeHidden();
     await expect(controls).toBeVisible();
 
@@ -254,22 +255,24 @@ test.describe('phone', () => {
 
     // The engine starts switched off and the first press only turns it over: start it, so
     // the car is rolling (over 0.5 m/s) when the stick comes back, which then brakes. Below
-    // that speed pulling back reverses, as the automatic does.
+    // that speed pulling back reverses, as the automatic does. Half a second's drive: two
+    // seconds took it into the trees ahead of the camp, and it bounced back off them.
     await page.evaluate(() => window.__game!.startEngine());
+    await waitSim(page, 1);
     const f = await fingers(page);
     await f.press(1, '.touch-stick-base');
     await f.move(1, '.touch-stick-base', 0, -80);
-    await waitSim(page, 2);
+    await waitSim(page, 0.5);
     const forward = await page.evaluate(() => window.__game!.vehicle());
     expect(forward.throttle).toBeGreaterThan(0.5);
     expect(forward.brake).toBe(0);
     await f.lift(1);
-    await waitSim(page, 0.2);
+    await waitSim(page, 0.1);
     expect((await page.evaluate(() => window.__game!.vehicle())).throttle).toBe(0);
 
     await f.press(1, '.touch-stick-base');
     await f.move(1, '.touch-stick-base', 0, 80);
-    await waitSim(page, 0.2);
+    await waitSim(page, 0.1);
     const back = await page.evaluate(() => window.__game!.vehicle());
     expect(back.speed).toBeGreaterThan(0.5);
     expect(back.throttle).toBe(0);
