@@ -48,6 +48,7 @@ Seen in renders made for the trailer and Unimog fixes, in parts that update did 
 - The Unimog's right cab step sits close over the flat spare under the tray, and the left step's front edge is close to the front tyre.
 - The No. 5's prop leg passes through the drawbar with no clamp round it, and stands a little above its foot plate.
 - The No. 5's spare's tread meets its bracket on the drawbar.
+- The Unimog's dropside stiffeners stand 6 mm into the canvas's skirt where it hangs over the dropside's top (v2.49 review).
 
 # The Telegraph Track (Episode 2)
 
