@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Pad } from '../data/controls';
+import { headsetPicture } from '../data/quality';
 
 /** A pad in the W3C standard layout, built from the headset's two hand controllers. */
 export interface VirtualPad {
@@ -71,6 +72,8 @@ export class VrMode {
   /** Start the headset session. Must be called from a press (a click or a controller trigger). */
   async enter(): Promise<void> {
     if (this.session || !navigator.xr) return;
+    // The picture's size is fixed when the session starts.
+    this.renderer.xr.setFramebufferScaleFactor(headsetPicture.scale);
     const session = await navigator.xr.requestSession('immersive-vr', {
       optionalFeatures: ['local-floor'],
     });
@@ -89,6 +92,7 @@ export class VrMode {
 
   private started(): void {
     this.session = this.renderer.xr.getSession();
+    this.askFrameRate();
     // The camera rides in the rig while the headset is on.
     this.scene.add(this.rig);
     this.adjust.add(this.camera);
@@ -101,6 +105,22 @@ export class VrMode {
     const space = this.renderer.xr.getReferenceSpace();
     space?.addEventListener('reset', () => (this.recentrePending = true));
     for (const fn of this.listeners) fn(true);
+  }
+
+  /**
+   * Ask for the lower of the headset's frame rates (a Quest 3 browser runs 90 Hz unless asked):
+   * the physics steps 60 times a second, and 72 Hz leaves a quarter more time for each frame.
+   */
+  private askFrameRate(): void {
+    const s = this.session as
+      | (XRSession & {
+          supportedFrameRates?: Float32Array;
+          updateTargetFrameRate?(hz: number): Promise<void>;
+        })
+      | null;
+    if (!s?.updateTargetFrameRate || !s.supportedFrameRates) return;
+    if (!Array.from(s.supportedFrameRates).includes(headsetPicture.frameRate)) return;
+    s.updateTargetFrameRate(headsetPicture.frameRate).catch(() => undefined);
   }
 
   private ended(): void {

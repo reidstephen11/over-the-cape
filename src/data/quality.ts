@@ -78,6 +78,36 @@ export const qualityPresets: Record<QualityLevel, QualityPreset> = {
   },
 };
 
+/**
+ * The picture inside a headset (v2.53), lighter than Low and not offered in Settings. A
+ * headset draws the scene once for each eye, at about seven times a phone's pixels, 72 times
+ * a second. Measured at the CREB Track's start in the headset emulator, Low drew 660 draw
+ * calls and 1.6 million triangles a frame; this draws about a third of that.
+ * No shadow pass, a nearer far plane, coarser ground sooner, fewer and simpler trees.
+ */
+export const headsetQuality: QualityPreset = {
+  shadows: false,
+  shadowMapSize: 512,
+  shadowExtent: 40,
+  drawDistance: 1200,
+  terrainLod: [40, 100, 220],
+  vegetationDensity: 0.3,
+  treeLodDistance: 60,
+  treeFarDistance: 220,
+  grassDistance: 45,
+  particles: 0.3,
+  pixelRatio: 1,
+  minRenderScale: 1,
+  antialias: false,
+};
+
+/**
+ * The headset's picture size as a share of what the headset recommends (each way), and the
+ * frame rate asked of it (Hz). A Quest 3 recommends about 1680 × 1760 an eye at 90 Hz; this
+ * asks for about 1340 × 1410 at 72 Hz, a little over half the pixels a second.
+ */
+export const headsetPicture = { scale: 0.8, frameRate: 72 } as const;
+
 export const defaultQuality: QualityLevel = 'medium';
 
 /** The settings in the order the menus offer them. */
