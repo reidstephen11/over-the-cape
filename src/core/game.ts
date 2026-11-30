@@ -20,7 +20,7 @@ import {
   type StrandedDriverDef,
 } from '../data/episodes';
 import { usePalette } from '../render/colors';
-import { qualityFor, qualityPresets } from '../data/quality';
+import { headsetQuality, qualityFor } from '../data/quality';
 import type { DamageMode } from '../data/damage';
 import type { VehicleId } from '../data/vehicle';
 import { vehicleLoadout, vehicles } from '../data/vehicles';
@@ -73,6 +73,7 @@ import { VehicleModel } from '../render/vehicleModel';
 import { ChaseCamera } from '../render/chaseCamera';
 import { VrMode } from '../render/vrMode';
 import { VrDash } from '../render/vrDash';
+import { FrameRateLine } from '../render/frameRateLine';
 import { CameraDrag } from '../render/cameraDrag';
 import { ToolsView } from '../render/tools';
 import { Hud } from '../ui/hud';
@@ -154,6 +155,8 @@ export class Game {
   readonly vrDash = new VrDash();
   /** The headset session was left for a menu: go back into it when the menu closes. */
   private vrResume = false;
+  /** The headset's frame rate, shown on the dash card (v2.53). */
+  private readonly headsetRate = new FrameRateLine();
   /** The headset page's cover over the window (v2.02): a press on it starts the headset. */
   private vrPrompt: HTMLButtonElement | null = null;
   private readonly cameraDrag: CameraDrag;
@@ -888,8 +891,8 @@ export class Game {
   /** The headset went on or came off. */
   private headsetChanged(on: boolean): void {
     this.applyFrameRate();
-    // Two eyes at the headset's rate: the lightest graphics (the 3S's chip is a phone's).
-    this.view.setQuality(on ? qualityPresets.low : qualityFor(this.settings.quality, isTouchDevice()));
+    // Two eyes at the headset's rate: its own, lighter picture (v2.53).
+    this.view.setQuality(on ? headsetQuality : qualityFor(this.settings.quality, isTouchDevice()));
     this.hud.setControllerType(this.controllerShown);
     this.chase.headMotion.reset();
     document.body.classList.toggle('vr-on', on);
@@ -2069,7 +2072,8 @@ export class Game {
     this.view.focus.copy(this.model.root.position);
     this.view.shelter.copy(this.model.root.matrixWorld);
     const t0 = performance.now();
-    this.view.render(between, this.hud.cockpitView && this.settings.mirrors);
+    // No working mirrors in the headset: each capture draws the scene once more (v2.53).
+    this.view.render(between, this.hud.cockpitView && this.settings.mirrors && !this.vr.presenting);
     this.sceneMs += (performance.now() - t0 - this.sceneMs) * 0.1;
     // Not while tests drive a fixed number of steps a frame on the slow software renderer.
     const cpuMs = this.loop.timings.sim + this.loop.timings.render;
@@ -2161,7 +2165,13 @@ export class Game {
       hudState.prompts.some((prompt) => prompt.keys === '!');
     if (urgent && !this.wasUrgent) this.history.makeWay();
     this.wasUrgent = urgent;
-    if (this.vr.presenting) this.vrDash.update(hudState, this.toolMenu.view, this.history.words);
+    if (this.vr.presenting)
+      this.vrDash.update(
+        hudState,
+        this.toolMenu.view,
+        this.history.words,
+        this.headsetRate.update(frameDt, cpuMs),
+      );
     if (this.overlay) {
       const w = tools.winch;
       const fl = v.condition.flood;

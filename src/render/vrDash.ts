@@ -78,6 +78,7 @@ export class VrDash {
     s: HudState,
     tools: { options: readonly ToolOption[]; selected: number } | null,
     note: NoteWords | null,
+    rate = '',
   ): void {
     const now = performance.now();
     while (this.toasts.length && this.toasts[0].until < now) this.toasts.shift();
@@ -93,6 +94,7 @@ export class VrDash {
       tools?.selected,
       tools?.options.map((o) => o.label),
       note,
+      rate,
     ]);
     if (key === this.drawn) return;
     this.drawn = key;
@@ -107,6 +109,15 @@ export class VrDash {
     if (tools) this.drawTools(tools);
     else if (note) this.drawNote(note, prompts);
     else this.drawDrive(status, mission, prompts, toasts);
+    // The frame rate (v2.53), small in the top right corner, clear of the words.
+    if (rate && !tools) {
+      c.font = '500 22px Barlow, system-ui, sans-serif';
+      c.fillStyle = '#8f897a';
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      c.fillText(rate, W - 36, 30);
+      c.textAlign = 'left';
+    }
     this.texture.needsUpdate = true;
   }
 

@@ -3430,3 +3430,24 @@ The full unit run after v2.48 failed one test: `tests/unimog.test.ts` measures t
 Rendered again (studio set and close-ups of the spare, its frame, and the rack's posts and pockets) and given to a reviewer subagent with only the render paths.
 
 **Reviewer.** It found nothing floating, edge-on or on the ground. It asked about contacts that are spaces seen from an angle: the spare's top over the rack's pocket and the carrier's top rail (behind the tyre, 7 mm in from its inner face), its bottom over the fuel tank (25 cm in) and above the silencer and tailpipe (14 cm and more below it), the stowage box ahead of it (14 cm), and the rack's rails over the canvas (5 cm). No change. It also saw the dropside's two upright stiffeners stand into the canvas's skirt (6 mm, along the 4 cm the skirt hangs over the dropside), which this update did not touch: on the roadmap.
+
+## v2.53: a lighter picture in the headset
+
+The owner played the headset game (v1.98) on a Quest 3 in the Wolvic browser and reported it choppy and almost unplayable. This was the first run on a real headset: v1.98's notes record that the frame rate was never measured on one.
+
+**What it drew.** Measured in the headset emulator (`?vrsim`) at the CREB Track's start, on Low, which the headset forced: 660 draw calls and 1.6 million triangles a frame (the screen game on Low: 345 and 765,000), because the scene is drawn once for each eye and once more for the shadows. By part, for both eyes and the shadow pass: the ground 154 calls and 506,000 triangles, the player's vehicle 143 and 224,000, a stranded vehicle in view 144 and 174,000, the creek water 60 and 220,000, the props 95 and 62,000, the vegetation 44 and 326,000. The working mirrors drew the scene again ten times a second on top. A Quest 3 at its recommended size also fills about 5.9 million pixels a frame, about seven times a phone on Medium, at 90 frames a second.
+
+**What changed.**
+
+- **Its own preset.** `headsetQuality` in `src/data/quality.ts`, lighter than Low and not offered in Settings: no shadow pass, the far plane at 1,200 m (Low: 1,800), the ground coarser sooner (40, 100 and 220 m; Low: 64, 160 and 360), ground cover at 0.3 of full to 45 m, trees simpler from 60 m and simplest from 220 m, particles at 0.3.
+- **No working mirrors in the headset.** Each capture draws the scene once more, and one frame in seven took the extra pass, which shows as a regular hitch. The mirror glass is plain there.
+- **A smaller picture at 72 Hz.** `headsetPicture`: 0.8 of the headset's recommended size each way (about 1,340 × 1,410 an eye on a Quest 3, 64% of the pixels), set before the session starts (`setFramebufferScaleFactor`), and 72 Hz asked for where the headset offers it (`updateTargetFrameRate`; the Quest's browser runs 90 Hz unless asked). The physics steps 60 times a second, and 72 Hz leaves a quarter more time for each frame. Together about half the pixels a second.
+- **The frame rate on the dash card.** `src/render/frameRateLine.ts`: frames a second, the slowest frame in the last second and the game's own code per frame, in small grey words in the card's top right corner, changed once a second (each change redraws the card). It is there so a run in the headset gives numbers: code time well under the frame's means the graphics chip limits the rate, code time close to it means the game's code does.
+
+**Measured after** (emulator, same places): 366 calls and 938,000 triangles at the start (was 662 and 1.58 million), 274 and 727,000 in the Bloomfield forest (was 441 and 1.31 million). What is left at the start, both eyes: the ground 108 calls and 362,000 triangles, the vehicle 100 and 142,000, the water 44 and 197,000, the props 74 and 41,000, the vegetation 26 and 131,000.
+
+**Not done, and why.** The vehicle is 50 draw calls an eye and the creek water has one level of detail; both are engine work and wait for the headset's numbers, which say whether the code or the graphics chip is the limit. Three.js draws each eye with its own calls (it has no single-pass stereo), so every object costs two. Shadows could come back small and cheap if the numbers leave room.
+
+**Wolvic.** The owner's test was in Wolvic. The README now says to use the headset's own browser; how much of the choppiness was Wolvic's is not known until the same run in Meta Quest Browser.
+
+**Tested.** `tests/frameRateLine.test.ts` (the line's words, and that the headset preset is lighter than Low in each cost and not in the Settings list). In the emulator: the seat, the forest and the dash card were rendered and looked at; no shadows, thinner trees, nothing missing from the ground or the cab, the line reads on the card over a note and over the drive panel. **Not tested on a headset:** the frame rate itself, whether the Quest's browser accepts the smaller picture and the 72 Hz request (both are standard WebXR and are skipped where not offered), and how soft 0.8 looks.
