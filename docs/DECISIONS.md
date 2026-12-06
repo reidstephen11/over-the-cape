@@ -3490,3 +3490,27 @@ The first of three updates working through the vehicle faults on the roadmap: th
 It also asked whether the Unimog's two spares (one upright on the left, one flat under the tray) and the wheel lying flat under the Perentie's rear floor are meant: they are.
 
 **Tested.** Type check, lint and build; `tests/spares.test.ts`, `tests/trailer.test.ts` and `tests/unimog.test.ts` (132 tests) pass. The full suites run in the background after the merge.
+
+## v2.56: sun visors folded up, the LC79's spare, rack ends, nested boards, the Range Rover's trim
+
+The second of three updates working through the vehicle faults on the roadmap: this one the list from the v2.49 review.
+
+**What changed, with where each part is attached and which way it faces.**
+
+- **Sun visors** (`src/render/rangieInterior.ts`, `src/render/mqInterior.ts`, `src/render/troopyInterior.ts` with `src/render/troopyBody.ts`). In the cockpit views each pair hung level a hand's width below the headlining, over the top of the screen. They now lie folded up flat against the headlining, faces down: on the Range Rover from the headlining's front edge back (centre 1.18 m up, z -0.135), on the MQ 10 cm behind that edge (1.196 m, z -0.305), and on the Troop Carrier against the sloping inner face of the roof's brow, 8 cm up it from its lower corner and leaning back with it (`visor.tilt`). Their mirrors and the headlining are unchanged. The 60 Series' cockpit view shows no headlining because it is above that camera's view, not missing.
+- **The LC79's canopy-door spare** (`src/render/lc79Body.ts`). From behind, its tyre looked to sit on the tray deck (it was 3.6 cm above it). It is 3 cm higher (centre 1.2 m), still facing back (`mountSpare()`, hub cap outward). The carrier frame's two rails stay where they were (the top one at the door's top edge); a middle upright now joins them, and the hub plate (24 cm square, 5.5 cm deep) stands on it between the door skin and the wheel, where it had stood 15 mm off the door with nothing behind it.
+- **MQ and 60 Series rack ends** (`src/render/mqGear.ts`, `src/render/hj60Gear.ts`). The lower side rails ran 6 cm past the corner posts at each end to cross bars of their own. They and the end bars now stop at the corner posts, as the upper rail does.
+- **Stacked recovery boards** (`src/render/boards.ts`, `src/render/stowedBoards.ts`). Each board in a stack sat on the teeth of the one below, leaving a 5 cm gap at the toothless ramped ends. The MaxTrax-style boards are moulded hollow under their teeth, so they now nest: each sits on the deck of the one below, 4 mm up (`stackPitch`). On the 40 ute and the Xtracab, where a second pair is stacked on the first, the lower pair's knobs sit down in its top board's handle slots (`covered`), where they had stood up through the pair above.
+- **The Range Rover's load-bay trim** (`src/render/rangieInterior.ts`, `src/render/rangieGear.ts`). Two boards 1.5 cm apart in depth overlapped by 10 cm, so the rear one stood off the front one at the join. It is now one board each side from the rear door to the tailgate, upright, in line with the door trims, and the spare's strap ring is on its face (the strap's wall end moved out 1.7 cm to meet it).
+
+**Checked, no change.** The MQ's rear spare against its right tail lamp: the tyre's edge is 5 cm inside the lamp's.
+
+**Reviewer.** Given the 68 renders (studio sets of the 60 Series, LC79, MQ, Range Rover and Troop Carrier, and close-ups of every part above). What it found and what was done:
+
+1. _MQ, Range Rover and Troop Carrier, side views of the visors: dark slabs over the door frames, a fin and slivers at the Troop Carrier's pillar, the MQ's glass above the roof edge, a dotted line in the sky over the Range Rover's screen, and visors that seem to tilt up over the roof line._ These close-ups were made with the camera's near plane at 0.75 m to see through the side wall, so everything nearer than that is cut away. The same shots from `main` (v2.55) show the same fins, slivers, wedges and line, and renders of each windscreen top from outside, without the cut, show nothing standing above the roof or out of the pillars. The "slabs" are the visors themselves, seen through the cut, lying under the roof lining; the wedge and plate that seemed to tilt up are the cut edge of the roof, not the visors, which are flat. No change.
+2. _A light crescent along the LC79 spare's edge._ Light through the gap between the tyre and the canopy's back, where the spare stands off the door on its carrier; the render from before this update shows it too. No change.
+3. _Ground under the LC79's spare, and no bracket seen from the side._ The gap is the 3 cm the spare went up; it hangs on the carrier's hub plate and middle upright, seen in the close-ups from above and behind. No change.
+4. _The 40 ute's ropes come down and end in small grey tips._ The tips are the hooks inside the drop side. The ropes standing off the load are on the roadmap's v2.51 list (v2.57).
+5. _The Patrol's and Shortie's board ends were out of shot._ Rendered again from the front and the side: both stacks sit nested on their rails, knobs through the slots. No change.
+
+**Tested.** Type check; `tests/spares.test.ts`, `tests/stowedBoards.test.ts` and `tests/rangie.test.ts` (109 tests) pass. The full suites run in the background after the merge.

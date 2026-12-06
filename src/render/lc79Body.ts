@@ -1107,9 +1107,21 @@ function canopyBox(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.Buffer
   // door's top edge. Since then a middle upright carries the hub plate, which had stood 15 mm
   // off the door with nothing behind it.
   const rail = { low: 0.87, high: 1.47 };
-  for (const y of [rail.low, rail.high]) b.block(0, y, back + 0.02, 0.7, 0.05, 0.04, bar, M.Metal, Z.Rear, 0.008);
+  for (const y of [rail.low, rail.high])
+    b.block(0, y, back + 0.02, 0.7, 0.05, 0.04, bar, M.Metal, Z.Rear, 0.008);
   for (const x of [-0.3, 0, 0.3])
-    b.block(x, (rail.low + rail.high) / 2, back + 0.02, 0.05, rail.high - rail.low + 0.05, 0.04, bar, M.Metal, Z.Rear, 0.008);
+    b.block(
+      x,
+      (rail.low + rail.high) / 2,
+      back + 0.02,
+      0.05,
+      rail.high - rail.low + 0.05,
+      0.04,
+      bar,
+      M.Metal,
+      Z.Rear,
+      0.008,
+    );
   b.block(0, sp.y, back + 0.0675, 0.24, 0.24, 0.055, bar, M.Metal, Z.Rear, 0.01);
   spare(b, wheel, 0, sp.y, sp.z, false);
   // Roof rack: two rails on low feet and cross bars, the platform for the recovery boards.
