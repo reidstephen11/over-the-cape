@@ -4,8 +4,8 @@ The owner asked for the next episode (December 2026). This is Episode 7 in SPEC.
 
 ## Status
 
-- **Planned (December 2026).** Nothing built yet.
-- **Stage 1: not started.** The level playable end to end: the sea and the tide (new to the engine), the beach, the creek mouth, the inland sand track, the camp, the rainforest track, the DC-3 side trip, the mission, briefing, notes with sourced history, and tests.
+- **Planned (December 2026).**
+- **Stage 1: in progress, in four updates** (the owner asked for smaller pieces of work). v2.59: the route drivable, with the sea at a fixed level. Next: the tide; then the inland track and the DC-3 side trip; then scripted drives and tuning. Stage 1 as a whole: the level playable end to end: the sea and the tide (new to the engine), the beach, the creek mouth, the inland sand track, the camp, the rainforest track, the DC-3 side trip, the mission, briefing, notes with sourced history, and tests.
 - **Stage 2: not started.** The side trip to Somerset; a 4WD bogged on the beach with the tide coming in; a 4WD coming the other way on the rainforest track; a tree fallen across the rainforest track.
 - **Stage 3: not started.** Polish from the owner's play test.
 
@@ -57,6 +57,18 @@ State only what a source says, with each claim and source in `docs/HISTORY.md`.
 - **Game choices:** the travellers cross on the ferry (no source says whether it ran in late November 1986). The beach and the creek mouth are modelled on Muttee Head and on the beach south of Ussher Point, and are not where either really is. The route leaves out Bamaga and the other towns. Ussher Point (55 to 68 km east of the road) is only named in a note.
 - **The story's end:** the briefing opens with the grandparent's last diary entry. The closing note at the car park tells of them walking over the headland to stand at the Tip.
 
+## As built (v2.59, the route drivable)
+
+Measured on the generated map (`tests/tip.test.ts`).
+
+- **Route:** 2,156 m: the ferry road 525 m, the beach 617 m (to the camp), the Lockerbie track 1,015 m. The camp is 53% of the way along.
+- **The sea** is a still "creek" (`sea`) 280 m wide along the east edge, its water at height 0 to meet the horizon's sea, which carries on past the map and turns west round the Tip. Its bed shelves from the water's edge at x = 330: 0.4 m deep 10 m out, 1.15 m at 30 m, 2.25 m at 70 m. Above the water the beach rises at 1 in 20 to the plain (5 m) about 110 m inland, with 40 m of dry sand.
+- **The beach track** keeps about 10 m above the water's edge (about 0.5 m above the sea) for over 380 m, dry but at the creek mouth.
+- **The creek mouth** (`mouth-creek`) runs east to the sea at 0.4 m/s, so it pushes a car going north towards the sea. The track crosses it on a sand bar 0.35 m deep; 10 m either side it is 0.9 m, over a soft bed. A marked rock stands at the back of the beach 30 m either side of it.
+- **The two rainforest creeks** are fords about 0.3 m deep, with a marked rock above each.
+- **Not built yet:** the tide (the sea stands at the run's rolled level: 0.1 m lower on a good day, 0.15 m higher on a bad one), firm wet sand, the inland track, the DC-3 side trip.
+
 ## Differences from the design
 
-None yet.
+- **The sea is on the east.** The plan modelled the beach on Muttee Head, on the west coast. The game's distant country can only draw a sea to the east of the map, so the beach is on the east coast, like the beach south of Ussher Point that the plan also names.
+- **Grass on the beach.** The dry sand behind the water carries the same grass tufts as the plain. To look at again with the tide's wet sand (next update).

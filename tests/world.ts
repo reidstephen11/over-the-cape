@@ -6,6 +6,7 @@ import { telegraphMap } from '../src/data/episodes/telegraphMap';
 import { telegraphNorthMap } from '../src/data/episodes/telegraphNorthMap';
 import { telegraphNorthEpisode } from '../src/data/episodes/telegraphNorth';
 import { telegraphNorthWeather } from '../src/data/episodes/telegraphNorthWeather';
+import { tipMap } from '../src/data/episodes/tipMap';
 import { conditionById, conditionFor, stormFor } from '../src/data/trackConditions';
 import { prepareFlood } from '../src/sim/world/flood';
 import { buildWorld, type World } from '../src/sim/world/world';
@@ -63,4 +64,12 @@ export function telegraphNorthWorld(): World {
     prepareFlood(telegraphNorth, stormFor(telegraphNorthWeather, wet));
   }
   return telegraphNorth;
+}
+
+let tip: World | null = null;
+
+/** The Tip's world (Episode 4), shared by its tests. */
+export function tipWorld(): World {
+  if (!tip) tip = buildWorld(tipMap);
+  return tip;
 }

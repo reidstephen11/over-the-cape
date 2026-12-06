@@ -3562,3 +3562,23 @@ v2.57's full unit suite failed one check: the Unimog's body, which includes the 
 **Reviewer.** A reviewer given only the 11 renders (the Unimog's studio set and the three hub close-ups) found nothing wrong with the hubs: every wheel faces outward with the nuts and the hub cover on its outer face. In parts this update did not touch it found the side spare against the rack's front post, the wing behind it and a grey part below it, and the left jerry can against the rear wing (already on the roadmap from v2.57's review), and, new: the mirror arms on the snorkel side passing through the snorkel pipe, and in the cockpit view a broad green column at the right windscreen pillar, a small gap where that pillar meets the roof, and two small grey cylinders that look to float. These are on the roadmap.
 
 **Tested.** Lint and build; `tests/unimog.test.ts` and `tests/spares.test.ts` (95 tests) pass. The rest of v2.57's full unit suite passed (1,254 tests). The full suite runs again in the background after the merge.
+
+## v2.59: The Tip, first drivable version
+
+The owner asked to start stage 1 of The Tip (`docs/PLAN-tip.md`) and to work in smaller pieces, so stage 1 ships in four updates. This is the first: the route drivable end to end, with the sea at a fixed level.
+
+**The episode** (`src/data/episodes/tip.ts`, `tipMap.ts`, `tipRoute.ts`): Episode 4, `tip`, open from the start. Mission "Reach the Tip before dark" until the tide is built; goal the car park at the end of the road. 1:30 pm start, fine weather with no storm, dark at 6:15 pm with an hour's grace, `clockRate` 7, `fuelScale` 12 and the northern track's lean load (16 L, no cans, one spare, two plugs), since the route is the same length. The run's conditions roll sets the sea's level (−0.1, 0, +0.15 m) through the existing `creekRise`, and the briefing names it as a small, ordinary or big tide.
+
+**The route** (as built in the plan): the ferry road (sand, 525 m), the beach (617 m, to the camp), the Lockerbie track (red dirt, 1,015 m, washouts, two small fords). One camp, behind the dunes, 53% of the way along.
+
+**The sea** is a creek in the existing engine: 280 m wide, still, its water at height 0 so it meets the horizon's sea. A creek's bed is `depth × (1 − q²)` across its width, which at that width shelves gently from the water's edge like a beach. A creek's `valley` (how far its banks are carved) counts from the centre line, not the water's edge, so the sea's is its half width plus 110 m. The horizon's coast carries the sea on past the map and turns it west round the Tip. The east border is opened along the whole coast.
+
+**The creek mouth** is a second creek running to the sea at 0.4 m/s, with a soft bed and clear water, and a sand bar 0.35 m deep where the beach track crosses (0.9 m either side). Marked rocks stand at the back of the beach either side, since nothing else on a beach takes a winch.
+
+**Looked at** in three screenshots (the beach from its top, the creek mouth, the rainforest). The rainforest first came out as open woodland: `maxTreeDensity` caps the rainforest too, so it is 1.3, as dense as the CREB's. Muddy water edges are off: the sea's shallows showed brown. Still to look at: grass tufts on the dry sand, which the plain's grass reaches.
+
+**History:** the notes and briefing use only the claims in `docs/HISTORY.md` ("Episode 4: The Tip"). The diary lines (29 November 1986, the ferry crossing, the walk to the Tip) are fiction, as the plan says.
+
+**Differences from the plan:** the sea is on the east, not the west as at Muttee Head, because the horizon draws a sea only to the east; the beach is like the one south of Ussher Point, on the east coast, which the plan also names.
+
+**Tests:** `tests/tip.test.ts` (6): the route joins end to end (1.9 to 2.4 km), one camp past half-way, the beach beside a gently shelving sea, the bar at the creek mouth with deeper water either side, two ankle-deep fords, and the episode's place and load. `tests/episode.test.ts` and `tests/telegraphNorth.test.ts` now expect four episodes.
