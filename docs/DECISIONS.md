@@ -3550,3 +3550,15 @@ It also asked for a second look at `camel/ladder-under.png` (the far ledge is ou
 A second reviewer, given only the new renders of the 40 ute and the Unimog (their studio sets and close-ups of the ropes, hooks and hubs, 24 images), found, in the parts v2.57 changed: the right-hand ropes ended inside plain blocks with nothing to tie to, and stepped down to the rail's inner edge and along its top before going over, which a tight rope would not do. Both fixed as described above (the hook with its bar and tip, the rope straight from the load to the rail's corner), rendered again from outside, from above, along the side and close up at a hook and at the rail. On the hubs it found nothing. It also found, in parts this update did not touch: on the Unimog, the top of the side spare against the roof rack's front upright and a short bar along the body's top rail, a grey part against the bottom rear of the same spare, and possibly the left jerry can against the left rear mudguard; on the 40 ute, a grey cone standing on the front tyre's tread inside the arch, and the snorkel ending in a blunt cylinder beside the wing. These are on the roadmap to check in close-up. Speckled patches on the Unimog's body behind the spare and on the 40 ute's rear bumper are how the image is drawn, not parts. Its first try was cut short by a usage limit; it was resumed once the limit reset.
 
 **Tested.** Type check, lint and build; `tests/wheelBack.test.ts`, `tests/renderGeometry.test.ts` and `tests/spares.test.ts` pass, the last two again after the hub change (97 tests). The full suites run in the background after the merge.
+
+## v2.58: the Unimog's hubs pulled in
+
+v2.57's full unit suite failed one check: the Unimog's body, which includes the upright side spare, measured 3.204 m across, over the test's 3.2 m. The side spare's hub sets that width, and v2.57's new bolts stood 8 mm proud of the hub cover's old outer face.
+
+**What changed, with where it is attached and which way it faces** (`src/render/unimogBody.ts`, `buildUnimogWheel`, so all four wheels and both spares). The hub cover sits 4 mm further in, its inner end 4 mm into the wheel's dished centre, and the eight bolt heads are 8 mm long, standing 4 mm proud of its face. The hub reaches no further out than before v2.57. The cover still stands on the wheel's centre with its narrow end facing outward. The test's limit is unchanged.
+
+**Looked at.** Close-ups of a hub face-on from each side of the truck and at a low angle across the wheel: the cover sits on the centre, the bolts stand on its face, nothing floats or passes through the disc.
+
+**Reviewer.** No reviewer this time: the only change is the hub moving 4 mm and its bolts shortening, and v2.57's reviewer had already seen the hub's design. The close-ups above are the check.
+
+**Tested.** Lint and build; `tests/unimog.test.ts` and `tests/spares.test.ts` (95 tests) pass. The rest of v2.57's full unit suite passed (1,254 tests). The full suite runs again in the background after the merge.
