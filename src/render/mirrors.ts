@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BodyZone as Z, VehicleBuilder, VehicleMaterial as M } from './vehicleGeometry';
 
-/** Fallback glazing when reflections are disabled or the camera is outside the cab. */
+/** Mirror glass: plain, without reflections (the live mirrors went in v2.54). */
 export const mirrorGlass = new THREE.Color('#B4C2C6');
 
 type P = { x: number; y: number; z: number };

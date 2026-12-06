@@ -45,7 +45,7 @@ await page.addInitScript((quality) => {
     JSON.stringify({
       version: 1,
       // Mirrors and head motion off: neither is the ground, and both move between frames.
-      settings: { quality, mirrors: false, headMotion: false },
+      settings: { quality, headMotion: false },
       unlocked: ['perentie', 'hilux', 'unimog', 'troopy', 'patrol', 'lc79', 'sooty80'],
     }),
   );

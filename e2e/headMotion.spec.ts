@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { collectErrors, lowGraphics, waitReady } from './helpers';
 
-test('cockpit motion responds to physics, keeps mirrors working and can be disabled', async ({ page }) => {
+test('cockpit motion responds to physics and can be disabled', async ({ page }) => {
   test.setTimeout(600_000);
   const errors = collectErrors(page);
   await lowGraphics(page);
@@ -27,9 +27,6 @@ test('cockpit motion responds to physics, keeps mirrors working and can be disab
   expect(Math.abs(offset[0])).toBeLessThanOrEqual(0.018);
   expect(Math.abs(offset[1])).toBeLessThanOrEqual(0.012);
   expect(Math.abs(offset[2])).toBeLessThanOrEqual(0.022);
-  await expect
-    .poll(() => page.evaluate(() => window.__game!.mirrors().captures), { timeout: 120_000 })
-    .toBeGreaterThan(0);
   await page.screenshot({ path: '/workspace/scratch/head-motion-cockpit.png' });
   await page.evaluate(() => {
     window.__game!.setInput({ throttle: 0, handbrake: true });

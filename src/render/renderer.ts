@@ -18,7 +18,6 @@ import { GateMarkers } from './gates';
 import { Particles } from './particles';
 import { Rain } from './rain';
 import type { DynamicObject } from '../sim/sim';
-import { WorkingMirrors } from './workingMirrors';
 import { canopyUniforms, setCanopyShade, shadowShift } from './shadowReach';
 
 /**
@@ -32,7 +31,6 @@ const FAR_SHADE = 0.9;
 export class GameRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly mirrors = new WorkingMirrors();
   readonly camera: THREE.PerspectiveCamera;
   readonly lighting: Lighting;
   readonly sky: Sky;
@@ -63,7 +61,6 @@ export class GameRenderer {
   /** Where the viewer is in the world (the camera rides in a rig while a headset is on). */
   private readonly eye = new THREE.Vector3();
   /** The headset's eye as a plain world-space camera, for the mirrors to reflect (v1.98). */
-  private readonly headsetEye = new THREE.PerspectiveCamera(90, 1, 0.05, 180);
 
   constructor(
     readonly container: HTMLElement,
@@ -137,7 +134,6 @@ export class GameRenderer {
   setQuality(q: QualityPreset): void {
     const particlesBefore = this.quality.particles;
     this.quality = q;
-    this.mirrors.setQuality(q);
     this.renderScale = new RenderScale(q.minRenderScale);
     if (!this.renderer.xr.isPresenting)
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pixelRatio));
@@ -303,22 +299,8 @@ export class GameRenderer {
     return true;
   }
 
-  /**
-   * The eye the mirrors reflect: the camera, or with a headset on (the camera then rides in
-   * the seat rig and the headset sets its projection) the head's pose in the world.
-   */
-  private mirrorEye(): THREE.PerspectiveCamera {
-    if (!this.renderer.xr.isPresenting) return this.camera;
-    const e = this.headsetEye;
-    this.camera.matrixWorld.decompose(e.position, e.quaternion, e.scale);
-    e.near = this.camera.near;
-    e.updateProjectionMatrix();
-    e.updateMatrixWorld();
-    return e;
-  }
-
   /** Draw a frame; `alpha` places moving bodies between physics steps (0 = before the last, 1 = after). */
-  render(alpha = 1, mirrors = false): void {
+  render(alpha = 1): void {
     const now = performance.now();
     const dt = Math.min(0.25, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
@@ -332,7 +314,6 @@ export class GameRenderer {
     this.sky.update(this.camera);
     this.water.update(dt);
     this.rain?.update(eye, this.shelter, dt);
-    this.mirrors.update(this.renderer, this.scene, this.mirrorEye(), mirrors, now);
     this.renderer.render(this.scene, this.camera);
   }
 }

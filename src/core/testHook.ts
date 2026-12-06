@@ -157,14 +157,12 @@ export interface GameHook {
   terrainLod(distances: readonly [number, number, number] | null): void;
   /** The centre line of a track, a point every metre or so. */
   trackPoints(id: string): [number, number][];
-  setMirrors(enabled: boolean): void;
   setHeadMotion(enabled: boolean): void;
   headMotion(): { enabled: boolean; offset: number[] };
   /** Headset play: on or off, the eye's world position, the seat rig's, and the dash panel as a picture. */
   vr(): { presenting: boolean; eye: number[]; rig: number[]; dash: string };
   /** Leave the headset view with no menu open, as the headset's own quit does. */
   leaveHeadset(): void;
-  mirrors(): { targets: number; captures: number; enabled: boolean };
   quality(): 'low' | 'medium' | 'high';
   setTouchDrive(scheme: TouchDriveScheme): void;
   touchDrive(): TouchDriveScheme;
@@ -395,7 +393,6 @@ export function installHook(game: Game): void {
       if (!t) throw new Error(`No track ${id}`);
       return Array.from({ length: t.poly.count }, (_, k) => [t.poly.xs[k], t.poly.zs[k]]);
     },
-    setMirrors: (enabled) => g.changeSettings({ mirrors: enabled }),
     setHeadMotion: (enabled) => g.changeSettings({ headMotion: enabled }),
     vr: () => ({
       presenting: g.vr.presenting,
@@ -405,11 +402,6 @@ export function installHook(game: Game): void {
     }),
     leaveHeadset: () => void g.vr.exit(),
     headMotion: () => ({ enabled: g.settings.headMotion, offset: g.chase.headMotion.offset.toArray() }),
-    mirrors: () => ({
-      targets: g.view.mirrors.targetCount,
-      captures: g.view.mirrors.captures,
-      enabled: g.settings.mirrors,
-    }),
     quality: () => g.settings.quality,
     setTouchDrive: (scheme) => g.changeSettings({ touchDrive: scheme }),
     touchDrive: () => g.settings.touchDrive,

@@ -19,15 +19,17 @@ describe('exploration and saving', () => {
       expect(loadSave(s)!.settings.headMotion).toBe(true);
     }
   });
-  it('keeps the mirror preference and defaults older or invalid settings to on', () => {
+  it('loads a save from before the live mirrors were removed, mirror setting and all', () => {
     const s = new MemoryStore();
     for (const mirrors of [true, false]) {
-      writeSave(saveData({ settings: { ...defaultSettings, mirrors } }), s);
-      expect(loadSave(s)!.settings.mirrors).toBe(mirrors);
-    }
-    for (const mirrors of [undefined, null, 'false', 0]) {
-      s.setItem(SAVE_KEY, JSON.stringify({ version: 1, settings: { mirrors } }));
-      expect(loadSave(s)!.settings.mirrors).toBe(true);
+      s.setItem(
+        SAVE_KEY,
+        JSON.stringify({ version: 1, settings: { mirrors, headMotion: false, quality: 'low' } }),
+      );
+      const settings = loadSave(s)!.settings;
+      expect(settings).not.toHaveProperty('mirrors');
+      expect(settings.headMotion).toBe(false);
+      expect(settings.quality).toBe('low');
     }
   });
   it('keeps controller preferences across saves and defaults old or invalid values to PlayStation', () => {
