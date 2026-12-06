@@ -992,10 +992,12 @@ export function buildUnimogWheel(tuning: VehicleTuning): THREE.BufferGeometry {
     }
     // The hub reduction's cover in the middle, narrow end out, painted as the rim in a darker
     // shade, with a ring of eight bolts on its face, as on side.jpg. Until v2.57 it was plain
-    // black, its narrow end facing inward on the side -1 face, and read as an empty hole.
+    // black, its narrow end facing inward on the side -1 face, and read as an empty hole. Since
+    // v2.58 the cover sits 4 mm further in and the bolts stand 4 mm proud of it, so the hub
+    // reaches no further out than before (the side spare's hub sets the truck's width).
     b.slot = M.Paint;
     b.push()
-      .translate(side * (w * 0.5 + 0.03), 0, 0)
+      .translate(side * (w * 0.5 + 0.026), 0, 0)
       .rotate(0, 0, -side * (Math.PI / 2));
     b.geometry(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 12), paint.clone().multiplyScalar(0.7));
     b.pop();
@@ -1003,9 +1005,9 @@ export function buildUnimogWheel(tuning: VehicleTuning): THREE.BufferGeometry {
       const a = ((i + 0.5) * Math.PI) / 4;
       b.slot = M.Metal;
       b.push()
-        .translate(side * (w * 0.5 + 0.062), Math.cos(a) * 0.038, Math.sin(a) * 0.038)
+        .translate(side * (w * 0.5 + 0.056), Math.cos(a) * 0.038, Math.sin(a) * 0.038)
         .rotate(0, 0, -side * (Math.PI / 2));
-      b.geometry(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6), steel);
+      b.geometry(new THREE.CylinderGeometry(0.008, 0.008, 0.008, 6), steel);
       b.pop();
     }
   }
