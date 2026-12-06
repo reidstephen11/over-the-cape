@@ -11,6 +11,7 @@ import {
   VehicleBuilder,
   VehicleMaterial as M,
 } from './vehicleGeometry';
+import { mountSpare } from './spares';
 import { buildVehicleWheel } from './vehicleWheel';
 import { wheelBack, withBrake } from './wheelBack';
 
@@ -49,21 +50,21 @@ export class TrailerView {
     this.materials = Object.values(M).map((slot) =>
       slot === M.Metal ? metal() : slot === M.Paint ? (t.id === 'no5' ? flat() : metal()) : matte(),
     );
-    const body = new THREE.Mesh(t.id === 'no5' ? buildNo5(t) : build(t), this.materials);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    this.root.add(body);
     // Army green rims on the No. 5; white steel ones on the box trailer. The road wheels have
-    // their brake drums inside; the spare has none.
+    // their brake drums inside; the No. 5's spare, part of its body, has none.
     const spareGeo = wheelBack(
       buildVehicleWheel(
         { wheelRadius: t.wheelRadius, wheelWidth: t.wheelWidth } as VehicleTuning,
         t.id === 'no5' ? army.clone() : new THREE.Color('#D9D8D0'),
       ),
     );
+    const body = new THREE.Mesh(t.id === 'no5' ? buildNo5(t, spareGeo) : build(t), this.materials);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    this.root.add(body);
     const wheelGeo = withBrake(spareGeo);
+    spareGeo.dispose();
     groupVehicleMaterials(wheelGeo);
-    groupVehicleMaterials(spareGeo);
     for (const w of t.wheels) {
       const pivot = new THREE.Group();
       pivot.position.set(w.x, w.y - t.suspensionRestLength, w.z);
@@ -77,20 +78,15 @@ export class TrailerView {
       this.root.add(pivot);
       this.wheels.push({ pivot, spin });
     }
-    if (t.spare) {
-      // Standing on the drawbar, its outer face forward, the way it goes.
-      const spare = new THREE.Mesh(spareGeo, this.materials);
-      spare.position.set(t.spare.x, t.spare.y, t.spare.z);
-      spare.rotation.y = Math.PI / 2;
-      spare.castShadow = true;
-      this.root.add(spare);
-    }
     const jb = new VehicleBuilder();
     const j = t.jockey;
+    const pivotY = t.id === 'no5' ? no5PropPivot(t) : t.coupling.y + 0.1;
     if (t.id === 'no5') {
-      // The prop leg: a tube down from the drawbar to a foot plate.
-      jb.rod({ x: j.x, y: j.y, z: j.z }, { x: j.x, y: t.coupling.y + 0.1, z: j.z }, 0.022, army);
-      jb.block(j.x, j.y - j.r + 0.01, j.z, 0.14, 0.02, 0.14, dark, M.Metal, Z.Trim);
+      // The prop leg: a tube from its bolt under the drawbar's clamp (buildNo5) down onto a
+      // foot plate.
+      const plate = j.y - j.r + 0.01;
+      jb.rod({ x: j.x, y: plate + 0.01, z: j.z }, { x: j.x, y: pivotY, z: j.z }, 0.022, army);
+      jb.block(j.x, plate, j.z, 0.14, 0.02, 0.14, dark, M.Metal, Z.Trim);
     } else {
       // The post down to a fork: a crown over the tyre and a leg down each side of it to the
       // axle through the wheel's hub, as on a real jockey wheel.
@@ -122,7 +118,6 @@ export class TrailerView {
     groupVehicleMaterials(jockeyGeo);
     const jockeyMesh = new THREE.Mesh(jockeyGeo, this.materials);
     jockeyMesh.castShadow = true;
-    const pivotY = t.coupling.y + 0.1;
     this.jockey.position.set(j.x, pivotY, j.z);
     jockeyMesh.position.set(-j.x, -pivotY, -j.z);
     this.jockey.add(jockeyMesh);
@@ -171,10 +166,10 @@ export class TrailerView {
       this.wheels[i].spin.rotation.x = -tr.wheels[i].rotation;
       this.wheels[i].pivot.scale.y = tr.tyres[i] > 0 ? 1 : 0.65;
     }
-    // Wound up off the ground while it's on the ball; the No. 5's prop leg swings up forwards
-    // along the drawbar.
+    // Wound up off the ground while it's on the ball; the No. 5's prop leg swings up backwards
+    // under the drawbar, away from the towing vehicle's pintle hook.
     const up = tr.hitchedTo !== null;
-    if (t.id === 'no5') this.jockey.rotation.x = up ? Math.PI / 2 : 0;
+    if (t.id === 'no5') this.jockey.rotation.x = up ? no5PropUp(t) : 0;
     else this.jockey.position.y = t.coupling.y + 0.1 + (up ? 0.22 : 0);
   }
 
@@ -183,6 +178,80 @@ export class TrailerView {
       if (o instanceof THREE.Mesh) o.geometry.dispose();
     });
     for (const m of this.materials) m.dispose();
+  }
+}
+
+/**
+ * A leaf spring over the axle at `x`, `z` (v2.55): a cambered pack clamped to the axle by two
+ * U-bolts, its front eye on a hanger and its back eye on a swinging shackle under a hanger, both
+ * hangers bolted up under the body at `under`. Until v2.55 each spring was a flat bar on its
+ * own, 1.5 cm over the axle and 20 cm or more under the body, and so far out that it ran
+ * into the tyre's inner face; now it is 4 cm or more inside it.
+ */
+function leafSpring(
+  b: VehicleBuilder,
+  x: number,
+  z: number,
+  axleY: number,
+  axleR: number,
+  under: number,
+): void {
+  const w = 0.05,
+    pack = 0.045,
+    half = 0.45,
+    seat = 0.08,
+    camber = 0.07;
+  const mid = axleY + axleR + pack / 2;
+  const eyeY = mid + camber;
+  // The pack: a flat seat on the axle and the leaves rising to an eye at each end, thinning.
+  b.block(x, mid, z, w, pack, 2 * seat, dark, M.Metal, Z.Trim);
+  const run = half - seat;
+  const len = Math.hypot(run, camber);
+  for (const end of [-1, 1]) {
+    b.push()
+      .translate(x, mid + camber / 2 + 0.006, z + end * (seat + run / 2))
+      .rotate(-end * Math.atan2(camber, run), 0, 0);
+    b.block(0, 0, 0, w, pack * 0.6, len + 0.01, dark, M.Metal, Z.Trim);
+    b.pop();
+    b.rod(
+      { x: x - w / 2 - 0.004, y: eyeY, z: z + end * half },
+      { x: x + w / 2 + 0.004, y: eyeY, z: z + end * half },
+      0.018,
+      dark,
+    );
+  }
+  // The U-bolts over the pack, down either side of the axle to a clamp plate under it.
+  const plate = axleY - axleR - 0.008;
+  b.block(x, mid + pack / 2 + 0.006, z, w + 0.03, 0.012, 0.13, dark, M.Metal, Z.Trim);
+  b.block(x, plate, z, w + 0.03, 0.016, 0.13, dark, M.Metal, Z.Trim);
+  for (const dz of [-0.05, 0.05])
+    for (const s of [-1, 1])
+      b.rod(
+        { x: x + s * (w / 2 + 0.008), y: plate, z: z + dz },
+        { x: x + s * (w / 2 + 0.008), y: mid + pack / 2 + 0.012, z: z + dz },
+        0.007,
+        dark,
+      );
+  // A hanger at each end: two plates either side of the eye (or of the shackle's top pin) from
+  // under the body down to it, and the bolt through. The back eye hangs on a shackle: two
+  // links from its pin up to the hanger's, so the spring can lengthen as it flattens.
+  const link = 0.08;
+  for (const end of [-1, 1]) {
+    const ez = z + end * half;
+    const pinY = end > 0 ? eyeY + link : eyeY;
+    const pinZ = end > 0 ? ez + 0.02 : ez;
+    for (const s of [-1, 1]) {
+      const px = x + s * (w / 2 + 0.008);
+      b.block(px, (pinY - 0.025 + under) / 2, pinZ, 0.008, under - pinY + 0.025, 0.07, dark, M.Metal, Z.Trim);
+      if (end > 0) b.rod({ x: px, y: eyeY, z: ez }, { x: px, y: pinY, z: pinZ }, 0.012, dark);
+    }
+    b.rod(
+      { x: x - w / 2 - 0.016, y: pinY, z: pinZ },
+      { x: x + w / 2 + 0.016, y: pinY, z: pinZ },
+      0.009,
+      dark,
+    );
+    b.block(x, under - 0.006, pinZ, w + 0.05, 0.012, 0.1, dark, M.Metal, Z.Trim);
   }
 }
 
@@ -277,8 +346,8 @@ function build(t: TrailerTuning): THREE.BufferGeometry {
     // An amber reflector at the front of the guard, a red one at the back.
     b.block(x + Math.sign(x) * (gw / 2 + 0.005), top - 0.05, w.z - 0.18, 0.01, 0.05, 0.05, amber, M.Paint);
   }
-  // Leaf springs and the axle.
-  for (const w of t.wheels) b.block(w.x * 0.88, hubY + 0.06, w.z, 0.05, 0.03, 0.9, dark, M.Metal, Z.Trim);
+  // Leaf springs under the chassis rails, and the axle.
+  for (const side of [-1, 1]) leafSpring(b, side * 0.45, t.wheels[0].z, hubY, 0.03, bed.y - 0.12);
   b.rod({ x: t.wheels[0].x, y: hubY, z: 0 }, { x: t.wheels[1].x, y: hubY, z: 0 }, 0.03, dark);
   // The A-frame drawbar from the front corners to the coupling.
   const c = t.coupling;
@@ -349,7 +418,35 @@ function build(t: TrailerTuning): THREE.BufferGeometry {
  * its edges with the arches inside, reflectors and lamps on the back, and a single-tube drawbar
  * to a lunette ring.
  */
-function buildNo5(t: TrailerTuning): THREE.BufferGeometry {
+/** Height of the No. 5's drawbar tube's centre line at z: it rises from the ring to the box. */
+function no5DrawbarY(t: TrailerTuning, z: number): number {
+  const c = t.coupling;
+  const front = t.bed.cz - t.bed.hz - 0.03;
+  const low = t.bed.y - 0.12;
+  return c.y + ((low - c.y) * (z - (c.z + 0.1))) / (front + 0.1 - (c.z + 0.1));
+}
+
+/**
+ * The height of the bolt the No. 5's prop leg swings on: in two lugs under a clamp round the
+ * drawbar, low enough that the leg, swung up, lies under the tube with its foot plate clear of
+ * it (v2.55: the leg ran up through the tube to a pivot on its top).
+ */
+export function no5PropPivot(t: TrailerTuning): number {
+  return no5DrawbarY(t, t.jockey.z) - 0.13;
+}
+
+/**
+ * How far the prop leg turns up: backwards, past level by the drawbar's slope, so it lies along
+ * the rising tube towards the box. Forwards, its foot plate came under the lunette ring, where
+ * the pintle hook goes.
+ */
+function no5PropUp(t: TrailerTuning): number {
+  const dz = 0.5;
+  return -Math.PI / 2 - Math.atan2(no5DrawbarY(t, t.jockey.z + dz) - no5DrawbarY(t, t.jockey.z), dz);
+}
+
+/** The No. 5's body, with its spare (as the game gives a body its wheel, `wheelBack`) on the drawbar. */
+export function buildNo5(t: TrailerTuning, spare?: THREE.BufferGeometry): THREE.BufferGeometry {
   const b = new VehicleBuilder();
   const bed = t.bed;
   const half = bed.hx + 0.03;
@@ -419,7 +516,7 @@ function buildNo5(t: TrailerTuning): THREE.BufferGeometry {
   // Underneath: the spine from the drawbar, the springs and the axle.
   const hubY = t.wheels[0].y - t.suspensionRestLength + 0.03;
   b.rod({ x: 0, y: bottom - 0.04, z: front }, { x: 0, y: bottom - 0.04, z: 0.2 }, 0.04, army, M.Paint);
-  for (const w of t.wheels) b.block(w.x * 0.82, hubY + 0.07, w.z, 0.06, 0.04, 0.9, dark, M.Metal, Z.Trim);
+  for (const side of [-1, 1]) leafSpring(b, side * 0.45, t.wheels[0].z, hubY, 0.035, bottom);
   b.rod({ x: t.wheels[0].x, y: hubY, z: 0 }, { x: t.wheels[1].x, y: hubY, z: 0 }, 0.035, dark);
   // The drawbar: one tube from under the front to the ring.
   const c = t.coupling;
@@ -433,13 +530,54 @@ function buildNo5(t: TrailerTuning): THREE.BufferGeometry {
   );
   b.block(0, c.y, c.z + 0.07, 0.06, 0.04, 0.08, dark, M.Metal, Z.Front);
   b.ring(c.x, c.y, c.z, 0.05, 0.016, dark, M.Metal, 'y', Z.Front);
-  // A bracket for the spare on the drawbar.
-  if (t.spare) b.block(0, c.y + 0.12, t.spare.z, 0.14, 0.08, 0.3, dark, M.Metal, Z.Trim);
+  // The prop leg's clamp: a collar round the drawbar, two lugs under it and the bolt the leg
+  // swings on (the leg itself is TrailerView's, as it turns).
+  const j = t.jockey;
+  const pivot = no5PropPivot(t);
+  const collar = no5DrawbarY(t, j.z);
+  b.block(j.x, collar, j.z, 0.1, 0.1, 0.06, dark, M.Metal, Z.Trim, 0.008);
+  const lugTop = collar - 0.045,
+    lugBottom = pivot - 0.025;
+  for (const side of [-1, 1])
+    b.block(
+      j.x + side * 0.025,
+      (lugTop + lugBottom) / 2,
+      j.z,
+      0.004,
+      lugTop - lugBottom,
+      0.05,
+      dark,
+      M.Metal,
+      Z.Trim,
+    );
+  b.rod({ x: j.x - 0.032, y: pivot, z: j.z }, { x: j.x + 0.032, y: pivot, z: j.z }, 0.008, dark);
+  if (t.spare && spare) {
+    // The spare stands across the drawbar, its outer face forward, bolted through its disc to
+    // a hub plate on a square post welded on top of the drawbar between the tyre and the box
+    // (v2.55: it stood with its tread in a block on the drawbar and nothing at its hub).
+    const s = t.spare;
+    const p = spare.getAttribute('position');
+    let inner = 0,
+      disc = Infinity;
+    for (let i = 0; i < p.count; i++) {
+      inner = Math.max(inner, -p.getX(i));
+      if (Math.hypot(p.getY(i), p.getZ(i)) < 0.1) disc = Math.min(disc, p.getX(i));
+    }
+    // Facing forward, the wheel's outer side is towards −z: its inner face and the back of its
+    // disc are at these z.
+    const innerZ = s.z + inner,
+      discZ = s.z - disc;
+    const postZ = (innerZ + front - 0.035) / 2;
+    const foot = no5DrawbarY(t, postZ);
+    b.block(0, foot + 0.045, postZ, 0.07, 0.025, 0.07, dark, M.Metal, Z.Trim);
+    b.block(0, (foot + s.y + 0.07) / 2, postZ, 0.06, s.y + 0.07 - foot, 0.04, army, M.Paint, Z.Trim, 0.004);
+    b.rod({ x: s.x, y: s.y, z: postZ - 0.02 }, { x: s.x, y: s.y, z: discZ }, 0.075, dark);
+    mountSpare(b, spare, s, 'front', army);
+  }
   // Safety chains: welded under the drawbar's sides, hanging in a sag to their shackles, hooked
   // on eyes on the ring's mount while the trailer stands unhitched. The lamp lead is clipped
   // along the drawbar's right side and hangs in a loop to its plug, parked in a holder.
-  const tubeY = (z: number) =>
-    c.y + ((bottom - 0.04 - c.y) * (z - (c.z + 0.1))) / (front + 0.1 - (c.z + 0.1));
+  const tubeY = (z: number) => no5DrawbarY(t, z);
   for (const side of [-1, 1]) {
     const weld = { x: side * 0.036, y: tubeY(c.z + 0.5) - 0.036, z: c.z + 0.5 };
     const eye = { x: side * 0.042, y: c.y, z: c.z + 0.08 };

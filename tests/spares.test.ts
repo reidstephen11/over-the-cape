@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import type { VehicleId } from '../src/data/vehicle';
 import { vehicleLooks } from '../src/render/vehicleLooks';
-import { across, buildSpares, spareLine, wheelHits } from './helpers/spares';
+import { across, buildNo5Spares, buildSpares, spareLine, wheelHits } from './helpers/spares';
 
 /**
  * Every spare wheel in the game is placed by `mountSpare()` (src/render/spares.ts), which
@@ -12,7 +12,8 @@ import { across, buildSpares, spareLine, wheelHits } from './helpers/spares';
  */
 
 const ids = Object.keys(vehicleLooks) as VehicleId[];
-const all = ids.map(buildSpares);
+// And the Army No. 5 trailer's, on its drawbar (v2.55).
+const all = [...ids.map(buildSpares), buildNo5Spares()];
 
 describe('spare wheels', () => {
   it('are all mounted with mountSpare: every vehicle has at least one', () => {

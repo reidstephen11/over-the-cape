@@ -3466,3 +3466,27 @@ The owner asked for the live cockpit mirrors to go ("they suck"). They were adde
 **Kept.** Cockpit head motion (v1.72) and every mirror's housing, arm and place on each vehicle.
 
 **Tested.** Type check, lint and build. The unit and browser suites are run in the background after the merge.
+
+## v2.55: trailer springs, the No. 5's prop leg and spare, the Unimog's steps
+
+The first of three updates working through the vehicle faults on the roadmap: this one the list from the v2.48 review, and what the reviewer found in its renders.
+
+**What changed, with where each part is attached and which way it faces.**
+
+- **Unimog cab steps** (`src/render/unimogBody.ts`). Two rungs each side, 0.28 m deep along the car (were 0.42), 1.08 m out, at heights -0.1 and 0.34 and centred 1.13 m ahead of the middle, lying flat with their treads up. Each hangs on two black tubes (0.22 m apart) that run down from a block under the cab floor's edge. About 10 cm clear of the front tyre's back at hub height and 7.5 cm of the flat spare under the tray on the right, at the rung's nearest corner (they were 2 to 3 cm).
+- **Unimog dropside stiffeners.** Still upright on the dropsides' outer faces, now stopping 4.4 cm under the dropside's top, just under the canvas's hem (they stood 6 mm into its skirt).
+- **No. 5 prop leg** (`src/render/trailerView.ts`). A clamp on the drawbar tube: a collar round the tube, two lugs down from it either side of the leg, and a bolt across through the leg 0.13 m under the tube's centre line. Unhitched the leg hangs straight down from the bolt onto its foot plate (0.14 m square, 2 cm thick), standing on it; hitched it swings up backwards to lie under the drawbar, following the drawbar's slope, clear of the lunette ring and the pintle hook (it went through the drawbar before, and forward it would have put its foot under the ring).
+- **No. 5 spare.** Its hub is 0.1 m higher (0.53 m) so its tread is clear of the drawbar. It faces forward (its hub cap away from the box), placed with `mountSpare()`, on a green post standing on a saddle on the drawbar just ahead of the box's front panel, with a dark hub plate from the post to the wheel's centre. The bracket it stood on is gone. `tests/spares.test.ts` now checks this spare too (`buildNo5Spares()` in `tests/helpers/spares.ts`). Its collision box is unchanged and does not match the drawn wheel (it lies lengthwise, 0.1 m lower): on the roadmap.
+- **Both trailers' leaf springs** (the reviewer's finding). Each was a flat bar on its own, 1.5 cm over the axle and 20 cm or more under the body with nothing holding it, and so far out (0.51 m on the No. 5, 0.65 m on the box trailer) that it ran into the tyre's inner face. Now `leafSpring()` draws one each side 0.45 m out: a pack curved up from a seat on the axle to an eye at each end, two U-bolts over it down to a clamp plate under the axle, a fixed hanger at the front eye and a shackle (two links) with a hanger at the back, the hangers bolted under the body on the No. 5 and under the chassis rails on the box trailer. They run along the trailer, upright, 3.4 cm or more inside the No. 5's tyres and 15 cm inside the box trailer's.
+
+**Reviewer.** Given the 43 renders of the first pass (studio sets of the No. 5 alone, hitched to the Perentie and the Unimog, and close-ups of every part above). What it found and what was done:
+
+1. _The prop leg's foot plate does not show from the front._ The studio stands the trailer level on its settled springs, which puts the 2 cm plate's top 1 mm above the ground, edge-on to that camera; from the side it shows. In the game the leg's contact holds the plate's bottom on the ground. No change.
+2. _The trailers' springs float, with nothing from their ends up to the body._ Real; fixed as above. Rendered again (both trailers' sets, the No. 5 hitched, and the springs from behind, inside, ahead and at the shackle) and looked at: each spring sits on the axle and hangs from the body at both ends, clear of the tyre.
+3. _The Unimog's side spare looks to overlap the rack's front pocket and the carrier's top rail._ Both are behind the tyre: measured along lines through the whole tyre, lugs included, nothing comes within 6 mm of its inner face. No change.
+4. _The Unimog's right step is close to the flat spare, and a cradle post shows behind it._ 7.5 cm at the nearest corner in plan (the code's comment said 10 cm; corrected); the post is the cradle's hanger, 0.6 m further in. No change.
+5. _The rack pocket's edge steps sideways._ The dropside's upper pressed rib meets the pocket's flange there, as it would a notched flange. No change.
+
+It also asked whether the Unimog's two spares (one upright on the left, one flat under the tray) and the wheel lying flat under the Perentie's rear floor are meant: they are.
+
+**Tested.** Type check, lint and build; `tests/spares.test.ts`, `tests/trailer.test.ts` and `tests/unimog.test.ts` (132 tests) pass. The full suites run in the background after the merge.
