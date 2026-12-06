@@ -78,7 +78,7 @@ The owner asked to continue building new tracks (November 2026). The northern ha
 
 # The Tip (Episode 4)
 
-The owner asked for the next episode (December 2026). Planned in `docs/PLAN-tip.md`, to be built in stages: stage 1 the level playable end to end (the sea and tide, the beach, the creek mouth and the inland track, the camp, the rainforest, the DC-3 side trip); stage 2 Somerset, a 4WD bogged on the beach, a 4WD coming the other way and a fallen tree; stage 3 polish from the owner's play test. Not started.
+The owner asked for the next episode (December 2026). Planned in `docs/PLAN-tip.md`, to be built in stages: stage 1 the level playable end to end (the sea and tide, the beach, the creek mouth and the inland track, the camp, the rainforest, the DC-3 side trip); stage 2 Somerset, a 4WD bogged on the beach, a 4WD coming the other way and a fallen tree; stage 3 polish from the owner's play test. Stage 1 is shipping in four updates: v2.59 the route drivable with the sea at a fixed level; next the tide; then the inland track and the DC-3 side trip; then scripted drives and tuning.
 
 # Make the CREB the heart of the game
 

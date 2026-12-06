@@ -299,7 +299,7 @@ describe('the northern Telegraph Track map', () => {
 describe('the northern Telegraph Track episode', () => {
   it('is episode 3 on its own map, with a lean load, one camp and a note for every place', () => {
     expect(episodes.telegraphNorth).toBe(ep);
-    expect(episodeOrder).toEqual(['creb', 'telegraph', 'telegraphNorth']);
+    expect(episodeOrder).toEqual(['creb', 'telegraph', 'telegraphNorth', 'tip']);
     expect(ep.number).toBe(3);
     expect(ep.mapId).toBe('telegraphNorth');
     expect(ep.loadout).toEqual({ fuel: 16, jerryCans: 0, spares: 1, plugs: 2 });
