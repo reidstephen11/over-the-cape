@@ -153,6 +153,9 @@ const ROOF = 1.54;
  * roof was one flat sheet at full height from the top of an upright windscreen.
  */
 const BROW = { z: SCREEN_TOP.z + 0.035, y: SCREEN_TOP.y + 0.125, flat: 0.3 };
+/** The brow shell's inner face, from its lower corner back to the flat of the roof (see `roof`). */
+const BROW_IN = { z0: BROW.z + 0.03, y0: BROW.y - 0.034, z1: BROW.flat + 0.02, y1: ROOF - 0.036 };
+const BROW_SLOPE = (BROW_IN.y1 - BROW_IN.y0) / (BROW_IN.z1 - BROW_IN.z0);
 const TAIL = 2.58;
 const AXLE = 1.49;
 /** Radius of the rear corners and the roof's back corners. */
@@ -184,7 +187,14 @@ const TROOPY_CAB_FIT: SeventyCabFit = {
   dash: { down: 0.15, back: 0.2 },
   seatDown: 0.12,
   door: { down: 0.055, z: (DOOR.front + DOOR.back) / 2, length: DOOR.back - DOOR.front - 0.06 },
-  visor: { y: SCREEN_TOP.y - 0.045, z: SCREEN_TOP.z + 0.09 },
+  // Folded up flat against the brow's inner face, 8 cm up it from its lower corner (v2.56):
+  // until then they hung level at the screen's top edge, 14 cm below the brow, over the top of
+  // the driver's view.
+  visor: {
+    y: BROW_IN.y0 + BROW_SLOPE * 0.08 - 0.006,
+    z: BROW_IN.z0 + 0.08,
+    tilt: -Math.atan(BROW_SLOPE),
+  },
   liningFront: BROW.flat,
   bulkhead: { z: CLIP.back + 0.03, top: COWL.y - 0.06 },
 };
@@ -839,8 +849,8 @@ function roof(b: VehicleBuilder): void {
       [SCREEN_TOP.z - 0.012, SCREEN_TOP.y - 0.01],
       [BROW.z - 0.008, BROW.y + 0.008, 0.03],
       [BROW.flat + 0.02, ROOF + 0.004],
-      [BROW.flat + 0.02, ROOF - 0.036],
-      [BROW.z + 0.03, BROW.y - 0.034, 0.02],
+      [BROW_IN.z1, BROW_IN.y1],
+      [BROW_IN.z0, BROW_IN.y0, 0.02],
       [SCREEN_TOP.z + 0.03, SCREEN_TOP.y - 0.01],
     ]),
     -SIDE + 0.006,

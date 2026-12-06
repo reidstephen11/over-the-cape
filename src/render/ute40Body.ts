@@ -879,5 +879,6 @@ export function buildUte40Plank(index: number): THREE.BufferGeometry {
     z: (TRAY_FRONT + TRAY_BACK) / 2,
     zone: Z.Rear,
     below: index * 2,
+    covered: index === 0,
   });
 }

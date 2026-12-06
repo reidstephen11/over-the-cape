@@ -193,23 +193,25 @@ function rack(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
       b.block(side * gutter, 1.262, z, 0.03, 0.05, 0.07, C.bar, M.Metal, Z.Roof, 0.006);
       b.rod(v(side * gutter, 1.27, z), v(side * hx, DECK - 0.02, z), 0.014, C.bar, M.Metal, Z.Roof);
     }
-    b.rod(v(side * hx, DECK - 0.02, front), v(side * hx, DECK - 0.02, back), 0.018, C.bar, M.Metal, Z.Roof);
+    // The lower frame ends at the corner posts, as the upper rail does (v2.56: it ran 6 cm on
+    // past them at each end to cross bars of its own).
+    b.rod(
+      v(side * hx, DECK - 0.02, front + 0.06),
+      v(side * hx, DECK - 0.02, back - 0.06),
+      0.018,
+      C.bar,
+      M.Metal,
+      Z.Roof,
+    );
     b.rod(v(side * hx, rail, front + 0.06), v(side * hx, rail, back - 0.06), 0.015, C.bar, M.Metal, Z.Roof);
     for (let i = 0; i <= 5; i++) {
       const z = front + 0.06 + ((back - front - 0.12) * i) / 5;
       b.rod(v(side * hx, DECK - 0.02, z), v(side * hx, rail, z), 0.011, C.bar, M.Metal, Z.Roof);
     }
   }
-  for (const z of [front, back]) {
+  for (const z of [front + 0.06, back - 0.06]) {
     b.rod(v(-hx, DECK - 0.02, z), v(hx, DECK - 0.02, z), 0.018, C.bar, M.Metal, Z.Roof);
-    b.rod(
-      v(-hx, rail, z + (z < 0 ? 0.06 : -0.06)),
-      v(hx, rail, z + (z < 0 ? 0.06 : -0.06)),
-      0.015,
-      C.bar,
-      M.Metal,
-      Z.Roof,
-    );
+    b.rod(v(-hx, rail, z), v(hx, rail, z), 0.015, C.bar, M.Metal, Z.Roof);
   }
   for (let z = front + 0.12; z < back - 0.05; z += 0.2)
     b.block(0, DECK, z, 2 * hx - 0.02, 0.02, 0.04, C.bar, M.Metal, Z.Roof);

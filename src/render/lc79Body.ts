@@ -737,8 +737,11 @@ function drivingLamp(b: VehicleBuilder, x: number, y: number, z: number, r: numb
   b.rod(v(x, y - r - 0.01, z + 0.06), v(x, y - r - 0.07, z + 0.06), 0.012, black, M.Metal, Z.Front);
 }
 
-/** The spare on the canopy's rear door (its centre), inside the end of the tray. */
-export const LC79_SPARE = { y: 1.17, z: 2.8 };
+/**
+ * The spare on the canopy's rear door (its centre), inside the end of the tray. v2.56 raised it
+ * 3 cm (from 1.17): from behind, its tyre looked to sit on the tray deck 3.6 cm below it.
+ */
+export const LC79_SPARE = { y: 1.2, z: 2.8 };
 
 /** Driving lamp lens centres, for the high-beam glow. */
 export const LC79_DRIVING_LAMPS = [-0.21, 0.21].map((x) => ({
@@ -1099,11 +1102,15 @@ function canopyBox(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.Buffer
   // The spare on the rear door: a carrier frame bolted through the door, a hub plate and
   // the wheel, its outer face just inside the end of the tray.
   const sp = LC79_SPARE;
-  // The frame lies on the door skin; 28 mm further out it was in the tyre's inner sidewall.
-  for (const y of [sp.y - 0.3, sp.y + 0.3])
-    b.block(0, y, back + 0.02, 0.7, 0.05, 0.04, bar, M.Metal, Z.Rear, 0.008);
-  for (const x of [-0.3, 0.3]) b.block(x, sp.y, back + 0.02, 0.05, 0.65, 0.04, bar, M.Metal, Z.Rear, 0.008);
-  b.block(0, sp.y, back + 0.075, 0.24, 0.24, 0.04, bar, M.Metal, Z.Rear, 0.01);
+  // The frame lies on the door skin; 28 mm further out it was in the tyre's inner sidewall. Its
+  // rails stay where they were when the wheel went up 3 cm (v2.56): the top one is at the
+  // door's top edge. Since then a middle upright carries the hub plate, which had stood 15 mm
+  // off the door with nothing behind it.
+  const rail = { low: 0.87, high: 1.47 };
+  for (const y of [rail.low, rail.high]) b.block(0, y, back + 0.02, 0.7, 0.05, 0.04, bar, M.Metal, Z.Rear, 0.008);
+  for (const x of [-0.3, 0, 0.3])
+    b.block(x, (rail.low + rail.high) / 2, back + 0.02, 0.05, rail.high - rail.low + 0.05, 0.04, bar, M.Metal, Z.Rear, 0.008);
+  b.block(0, sp.y, back + 0.0675, 0.24, 0.24, 0.055, bar, M.Metal, Z.Rear, 0.01);
   spare(b, wheel, 0, sp.y, sp.z, false);
   // Roof rack: two rails on low feet and cross bars, the platform for the recovery boards.
   for (const side of [-1, 1]) {

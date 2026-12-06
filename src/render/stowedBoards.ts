@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { boardKinds, type BoardKind } from '../data/tools';
-import { BOARD_SLOTS, drawBoard } from './boards';
+import { BOARD_SLOTS, MAXTRAX_DECK, drawBoard, stackPitch } from './boards';
 import { cleanGeometry } from './bodyRefinement';
 import { VehicleBuilder, VehicleMaterial as M, type VehicleMaterialId } from './vehicleGeometry';
 
@@ -21,6 +21,12 @@ export interface StowPlace {
   supports?: readonly number[];
   /** Boards already under this pair (a second pair stacked on the first in a ute's bed). */
   below?: number;
+  /**
+   * Another pair may be stacked on this one. Its knobs then sit down in the top board's handle
+   * slots on the deck, where the nested pair above hides them; on top of the teeth, as on an
+   * uncovered pair, they would stand up through the pair above (v2.56).
+   */
+  covered?: boolean;
 }
 
 const RAIL = 0.02;
@@ -71,12 +77,14 @@ export class StowMarks {
 export function buildStowedPair(kind: BoardKind, p: StowPlace): THREE.BufferGeometry {
   const B = boardKinds[kind];
   const T = B.thickness;
+  // Each board in the stack stands this far above the one under it (nested, for MaxTrax).
+  const P = stackPitch(kind);
   const b = new VehicleBuilder();
   const marks = new StowMarks(b);
   b.tag = p.zone;
   const rails = p.supports && p.supports.length > 0;
   const floor = p.y + (rails ? RAIL : 0);
-  const base = floor + (p.below ?? 0) * T;
+  const base = floor + (p.below ?? 0) * P;
   if (rails && !p.below) {
     const z0 = Math.min(...p.supports!, p.z - B.length / 2 + 0.05) - 0.025;
     const z1 = Math.max(...p.supports!, p.z + B.length / 2 - 0.05) + 0.025;
@@ -96,7 +104,7 @@ export function buildStowedPair(kind: BoardKind, p: StowPlace): THREE.BufferGeom
   for (let i = 0; i < 2; i++)
     marks.mark(i === 0 ? Stow.Always : Stow.Pair, () => {
       b.slot = slots[kind];
-      b.push().translate(p.x, base + T / 2 + i * T, p.z);
+      b.push().translate(p.x, base + T / 2 + i * P, p.z);
       drawBoard(b, kind);
       b.pop();
     });
@@ -118,12 +126,13 @@ export function buildStowedPair(kind: BoardKind, p: StowPlace): THREE.BufferGeom
     // The pin up through the boards' slots, and its knob on top.
     for (const n of [2, 1])
       marks.mark(n === 2 ? Stow.Pair : Stow.Single, () => {
-        const top = base + n * T;
+        // The knob's foot: over the top board's teeth, or down on its deck in the slot.
+        const foot = p.covered ? base + (n - 1) * P + MAXTRAX_DECK + 0.0025 : base + (n - 1) * P + T + 0.019;
         for (const dz of BOARD_SLOTS) {
           const z = p.z + dz;
-          b.rod({ x: p.x, y: floor, z }, { x: p.x, y: top + 0.02, z }, 0.011, steel, M.Metal, p.zone);
+          b.rod({ x: p.x, y: floor, z }, { x: p.x, y: foot + 0.001, z }, 0.011, steel, M.Metal, p.zone);
           b.slot = M.Rubber;
-          b.push().translate(p.x, top + 0.032, z);
+          b.push().translate(p.x, foot + 0.013, z);
           b.cylinder(0.032, 0.036, 0.026, 10, black);
           b.pop();
         }

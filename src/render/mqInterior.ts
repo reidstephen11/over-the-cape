@@ -92,8 +92,10 @@ export function addMqInterior(b: VehicleBuilder, redlineRpm: number): void {
     b.block(side * 0.755, 0.55, 1.6, 0.02, 0.4, 0.9, C.trim, M.Fabric, Z.Trim, 0.01);
     b.block(side * 0.49, floor + 0.18, 1.2, 0.04, 0.32, 0.9, C.trim, M.Fabric, Z.Trim, 0.02);
   }
-  // Sun visors, the mirror and the headlining under the roof.
-  for (const x of [-0.4, 0.4]) b.block(x, 1.19, -0.4, 0.36, 0.012, 0.13, C.vinyl, M.Fabric, Z.Trim, 0.005);
+  // Sun visors, the mirror and the headlining under the roof. The visors lie folded up against
+  // the headlining, 10 cm behind its front edge (v2.56): at 1.19 and z -0.4 they hung over the
+  // top of the screen in the driver's view.
+  for (const x of [-0.4, 0.4]) b.block(x, 1.196, -0.305, 0.36, 0.012, 0.13, C.vinyl, M.Fabric, Z.Trim, 0.005);
   b.block(0, 1.16, -0.42, 0.2, 0.05, 0.015, mat, M.Rubber, Z.Trim, 0.012);
   b.block(0, 1.16, -0.4115, 0.18, 0.035, 0.002, C.chrome, M.Mirror, Z.Trim);
   b.rod({ x: 0, y: 1.18, z: -0.42 }, { x: 0, y: 1.206, z: -0.42 }, 0.007, mat, M.Rubber, Z.Trim);

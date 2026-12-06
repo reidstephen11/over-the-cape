@@ -21,8 +21,8 @@ export interface SeventyCabFit {
   seatDown: number;
   /** The door trims: how far lowered, and their middle and length along the car. */
   door: { down: number; z: number; length: number };
-  /** The sun visors' height and place along the car. */
-  visor: { y: number; z: number };
+  /** The sun visors' height and place along the car, and how far they lean back (radians). */
+  visor: { y: number; z: number; tilt?: number };
   /** Where the wagon's flat headlining starts. */
   liningFront: number;
   /** The footwell bulkhead: its place along the car and its top. */
@@ -136,8 +136,13 @@ export function addTroopyInterior(
     b.pop();
   }
   // Sun visors under the front of the roof.
-  for (const x of [-0.42, 0.42])
-    b.block(x, fit.visor.y, fit.visor.z, 0.38, 0.012, 0.12, trim, M.Fabric, Z.Trim, 0.005);
+  for (const x of [-0.42, 0.42]) {
+    b.push();
+    b.translate(x, fit.visor.y, fit.visor.z);
+    b.rotate(fit.visor.tilt ?? 0, 0, 0);
+    b.block(0, 0, 0, 0.38, 0.012, 0.12, trim, M.Fabric, Z.Trim, 0.005);
+    b.pop();
+  }
   if (cabOnly) {
     // The single cab's back wall close behind the seats, and a short headlining.
     b.block(0, 0.85, 0.42, 1.6, 1.3, 0.02, paint.clone().multiplyScalar(0.7), M.Paint, Z.Trim);

@@ -17,6 +17,18 @@ export const BOARD_SLOTS = [-0.38, 0.38];
  * its underside at y = −thickness/2 and its teeth, rungs or plate at +thickness/2 (the same box
  * as its collider). Used for the boards laid on the ground and for the ones stowed on a vehicle.
  */
+/** The MaxTrax-style board's moulded deck under its teeth. */
+export const MAXTRAX_DECK = 0.022;
+
+/**
+ * How far each board in a stack stands above the one under it. The MaxTrax-style boards are
+ * moulded hollow under their teeth, so they nest: each sits on the deck of the one below,
+ * 4 mm up (v2.56; resting on its teeth, they left a 5 cm gap at the toothless ramped ends).
+ */
+export function stackPitch(kind: BoardKind): number {
+  return kind === 'maxtrax' ? MAXTRAX_DECK + 0.004 : boardKinds[kind].thickness;
+}
+
 export function drawBoard(b: MeshBuilder, kind: BoardKind, color = boardColors[kind]): void {
   const B = boardKinds[kind];
   const L = B.length,
@@ -26,7 +38,7 @@ export function drawBoard(b: MeshBuilder, kind: BoardKind, color = boardColors[k
   if (kind === 'maxtrax') {
     // A moulded deck with ramped ends, a raised rim down each side, rows of square teeth and a
     // handle slot near each end (where the mounting pins go through when it is stowed).
-    const deck = 0.022;
+    const deck = MAXTRAX_DECK;
     const ramp = 0.11;
     b.push().translate(0, bottom + deck / 2, 0);
     b.box(W, deck, L - 2 * ramp, color);

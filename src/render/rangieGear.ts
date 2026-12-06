@@ -215,7 +215,7 @@ function bayStrap(b: VehicleBuilder, bay: V): void {
     floorTop = 0.165,
     face = bay.x + 0.141,
     top = bay.y + 0.392,
-    wall = -0.798;
+    wall = -0.815;
   const pts = [
     v(bay.x + 0.2, floorTop + 0.02, bay.z),
     v(face, bay.y - 0.2, bay.z),
