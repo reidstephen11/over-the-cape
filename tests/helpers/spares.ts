@@ -10,6 +10,11 @@ import {
 } from 'three';
 import type { VehicleId } from '../../src/data/vehicle';
 import { vehicles } from '../../src/data/vehicles';
+import { trailers } from '../../src/data/trailers';
+import type { VehicleTuning } from '../../src/data/vehicle';
+import { buildNo5 } from '../../src/render/trailerView';
+import { buildVehicleWheel } from '../../src/render/vehicleWheel';
+import { perentieColors } from '../../src/render/perentiePaint';
 import { WIDEN as PATROL_WIDEN } from '../../src/render/patrolBody';
 import { type MountedSpare, takeMountedSpares, withoutSpareWheels } from '../../src/render/spares';
 import { vehicleLooks } from '../../src/render/vehicleLooks';
@@ -62,7 +67,7 @@ export function across(axle: Vector3): [Vector3, Vector3] {
 }
 
 export interface Built {
-  id: VehicleId;
+  id: VehicleId | 'no5';
   ground: number;
   spares: { spare: MountedSpare; withWheel: Mesh; shell: Mesh }[];
 }
@@ -84,6 +89,37 @@ export function buildSpares(id: VehicleId): Built {
   const ground = t.wheels[0].y - (t.suspensionRestLength - 0.12) - t.wheelRadius;
   const built = {
     id,
+    ground,
+    spares: spares.map((spare) => ({
+      spare,
+      withWheel: nearSpare(body, spare),
+      shell: nearSpare(bare, spare),
+    })),
+  };
+  body.dispose();
+  bare.dispose();
+  return built;
+}
+
+/** The Army No. 5 trailer's spare on its drawbar, as `buildSpares` gives a vehicle's. */
+export function buildNo5Spares(): Built {
+  const t = trailers.no5;
+  const wheel = wheelBack(
+    buildVehicleWheel(
+      { wheelRadius: t.wheelRadius, wheelWidth: t.wheelWidth } as VehicleTuning,
+      perentieColors.paint.clone(),
+    ),
+  );
+  takeMountedSpares();
+  const body = buildNo5(t, wheel);
+  const spares = takeMountedSpares();
+  const bare = withoutSpareWheels(() => buildNo5(t, wheel));
+  takeMountedSpares();
+  wheel.dispose();
+  // As TrailerView sets it: the road wheels' hubs at their rest length below the mounts.
+  const ground = t.wheels[0].y - t.suspensionRestLength - t.wheelRadius;
+  const built = {
+    id: 'no5' as const,
     ground,
     spares: spares.map((spare) => ({
       spare,

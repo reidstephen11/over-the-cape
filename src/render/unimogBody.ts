@@ -588,6 +588,8 @@ function cab(b: VehicleBuilder): void {
       Z.Glass,
     );
     // Grab handle up the rear pillar and a two-rung step below the door, behind the wheel.
+    // The rungs are 0.28 m deep, about 10 cm clear of the front tyre's back at hub height and
+    // 7.5 cm of the flat spare under the tray on the right (v2.55; at 0.42 m they were 2 to 3 cm).
     b.rod(
       { x: x + side * 0.05, y: floor + 0.3, z: back - 0.06 },
       { x: x + side * 0.05, y: waist + 0.3, z: back - 0.06 },
@@ -596,8 +598,8 @@ function cab(b: VehicleBuilder): void {
       M.Metal,
       Z.Sides,
     );
-    for (const y of [-0.1, 0.34]) b.block(side * 1.08, y, -1.12, 0.18, 0.03, 0.42, black, M.Metal, Z.Sides);
-    for (const z of [-1.3, -0.95]) {
+    for (const y of [-0.1, 0.34]) b.block(side * 1.08, y, -1.13, 0.18, 0.03, 0.28, black, M.Metal, Z.Sides);
+    for (const z of [-1.24, -1.02]) {
       continuousTube(
         b,
         [v(side * 1.08, -0.12, z), v(side * 1.08, floor - 0.04, z), v(side * S, floor, z)],
@@ -733,8 +735,22 @@ function tray(b: VehicleBuilder): void {
     b.block(side * (S - 0.02), (floor + top) / 2, mid, 0.04, h, len, paint, M.Paint, Z.Sides, 0.008);
     for (const y of [floor + 0.14, floor + 0.32])
       b.block(side * (S + 0.002), y, mid, 0.012, 0.035, len - 0.1, paint, M.Paint, Z.Sides, 0.004);
+    // The upright stiffeners stop just under the canvas's hem, which hangs over the dropside's
+    // top outside them (v2.55; they stood 6 mm into its skirt).
+    const stiffTop = top - 0.044;
     for (const z of [front + 1.34, front + 2.69])
-      b.block(side * (S + 0.006), (floor + top) / 2, z, 0.02, h, 0.05, paint, M.Paint, Z.Sides, 0.006);
+      b.block(
+        side * (S + 0.006),
+        (floor + stiffTop) / 2,
+        z,
+        0.02,
+        stiffTop - floor,
+        0.05,
+        paint,
+        M.Paint,
+        Z.Sides,
+        0.006,
+      );
     for (const z of [front + 0.3, front + 1.2, front + 2.2, front + 3.1, back - 0.3]) {
       b.block(side * (S + 0.009), floor + 0.055, z, 0.025, 0.105, 0.11, paint, M.Paint, Z.Sides, 0.004);
       b.rod(

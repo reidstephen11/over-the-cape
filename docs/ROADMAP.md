@@ -36,10 +36,11 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 
 Seen in renders made for the trailer and Unimog fixes, in parts that update did not touch:
 
-- The Unimog's right cab step sits close over the flat spare under the tray, and the left step's front edge is close to the front tyre.
-- The No. 5's prop leg passes through the drawbar with no clamp round it, and stands a little above its foot plate.
-- The No. 5's spare's tread meets its bracket on the drawbar.
-- The Unimog's dropside stiffeners stand 6 mm into the canvas's skirt where it hangs over the dropside's top (v2.52 review).
+- ~~The Unimog's right cab step sits close over the flat spare under the tray, and the left step's front edge is close to the front tyre.~~ Fixed in v2.55 (shallower rungs: about 10 cm from the front tyre and 7.5 cm from the flat spare).
+- ~~The No. 5's prop leg passes through the drawbar with no clamp round it, and stands a little above its foot plate.~~ Fixed in v2.55.
+- ~~The No. 5's spare's tread meets its bracket on the drawbar.~~ Fixed in v2.55 (on a post, 0.1 m higher). Its collision box in `src/data/trailers.ts` still stands where the old one did, lengthwise (0.2 m wide, 0.76 m long, centre 0.43 m up), while the drawn wheel stands across the drawbar with its centre 0.53 m up: turn the box to match, then check the hitched turning and tipping tests.
+- ~~The Unimog's dropside stiffeners stand 6 mm into the canvas's skirt where it hangs over the dropside's top (v2.52 review).~~ Fixed in v2.55.
+- ~~Both trailers' leaf springs float with nothing holding them, and run into the tyres' inner faces (v2.55 review).~~ Fixed in v2.55.
 
 # Vehicle faults found in the v2.49 review
 

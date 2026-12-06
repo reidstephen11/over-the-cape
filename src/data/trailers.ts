@@ -134,7 +134,9 @@ export const no5Trailer: TrailerTuning = {
   bed: { y: 0.21, hx: 0.66, hz: 0.925, cz: -0.12, sides: 0.475 },
   payload: 500,
   arch: { x: 0.575, y: 0.33, z: 0, hx: 0.085, hy: 0.12, hz: 0.42 },
-  spare: { x: 0, y: 0.43, z: -1.32 },
+  // Its hub (v2.55: 0.1 m higher, its tread clear of the drawbar). The collision box above
+  // still stands where it stood.
+  spare: { x: 0, y: 0.53, z: -1.34 },
 };
 
 /** The trailers by id. */
