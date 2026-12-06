@@ -3559,6 +3559,6 @@ v2.57's full unit suite failed one check: the Unimog's body, which includes the 
 
 **Looked at.** Close-ups of a hub face-on from each side of the truck and at a low angle across the wheel: the cover sits on the centre, the bolts stand on its face, nothing floats or passes through the disc.
 
-**Reviewer.** No reviewer this time: the only change is the hub moving 4 mm and its bolts shortening, and v2.57's reviewer had already seen the hub's design. The close-ups above are the check.
+**Reviewer.** A reviewer given only the 11 renders (the Unimog's studio set and the three hub close-ups) found nothing wrong with the hubs: every wheel faces outward with the nuts and the hub cover on its outer face. In parts this update did not touch it found the side spare against the rack's front post, the wing behind it and a grey part below it, and the left jerry can against the rear wing (already on the roadmap from v2.57's review), and, new: the mirror arms on the snorkel side passing through the snorkel pipe, and in the cockpit view a broad green column at the right windscreen pillar, a small gap where that pillar meets the roof, and two small grey cylinders that look to float. These are on the roadmap.
 
 **Tested.** Lint and build; `tests/unimog.test.ts` and `tests/spares.test.ts` (95 tests) pass. The rest of v2.57's full unit suite passed (1,254 tests). The full suite runs again in the background after the merge.

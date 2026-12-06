@@ -34,10 +34,12 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 
 # Vehicle faults found in the v2.48 review
 
-Seen in the v2.57 review, in parts that update did not touch (check each in a close-up first; some may be the camera's angle):
+Seen in the v2.57 and v2.58 reviews, in parts those updates did not touch (check each in a close-up first; some may be the camera's angle):
 
 - The Unimog's side spare: the top of its tyre looks to touch the roof rack's front upright and a short bar along the body's top rail (`set-unimog/side.png`, `front-left.png`, `top.png`), and a grey part touches the bottom rear of its tread.
 - The Unimog's left jerry can may overlap the sloping rear end of the left rear mudguard (`set-unimog/side.png`).
+- The Unimog's mirror arms on the snorkel side look to run through the snorkel pipe (seen from the front and from behind; v2.58 review).
+- The Unimog's cockpit view: a broad green column at the right windscreen pillar with a rounded lump at its foot on the dash (perhaps the snorkel seen through the glass), a small black gap where that pillar meets the roof, and two small grey cylinders at the lower left that look to float (v2.58 review).
 - The 40 ute: a grey cone stands on the front tyre's tread inside the arch with nothing holding it (`set-ute40/wheel-front.png`, `side.png`), and the snorkel ends in a blunt cylinder beside the wing without reaching into it.
 
 Seen in renders made for the trailer and Unimog fixes, in parts that update did not touch:
