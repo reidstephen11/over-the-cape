@@ -780,6 +780,10 @@ function tray(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   // pulled tight: it lies along the tarp (its centre 7 mm off the faces and chamfers, so it
   // touches them), from the hook to the lower block's top edge, up the upper block's side and
   // chamfer and over its top. Until then it stood 2 to 3 cm off the load's shoulders.
+  // The load's right side stands against the right drop side, so on that side the rope comes
+  // down the load onto the drop side's top rail, over it, and down its outside to a hook on the
+  // side's outer face, above the hinge (x 0.9 to 0.918, its top 8 cm over the deck). Until
+  // v2.57 it went down through the top rail to a hook buried inside the drop side.
   for (const z of [lz - 0.35, lz + 0.35]) {
     const rope = [
       v(-0.235, DECK + 0.015, z),
@@ -788,12 +792,14 @@ function tray(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
       v(-0.102, DECK + 0.427, z),
       v(0.762, DECK + 0.427, z),
       v(0.857, DECK + 0.332, z),
-      v(0.877, DECK + 0.2025, z),
-      v(0.878, DECK + 0.015, z),
+      v(0.866, SIDE_TOP + 0.007, z),
+      v(0.911, SIDE_TOP + 0.007, z),
+      v(0.917, SIDE_TOP - 0.005, z),
+      v(0.913, DECK + 0.09, z),
     ];
     for (let i = 0; i < rope.length - 1; i++) b.rod(rope[i], rope[i + 1], 0.006, C.rope, M.Fabric, Z.Rear);
-    for (const x of [-0.235, 0.878])
-      b.block(x, DECK + 0.012, z, 0.012, 0.024, 0.05, C.steel, M.Metal, Z.Rear);
+    b.block(-0.235, DECK + 0.012, z, 0.012, 0.024, 0.05, C.steel, M.Metal, Z.Rear);
+    b.block(TRAY_HW + 0.009, DECK + 0.08, z, 0.018, 0.024, 0.05, C.steel, M.Metal, Z.Rear);
   }
   // The second spare lying flat on the deck behind the load, bolted through its centre.
   const sx = 0.42,

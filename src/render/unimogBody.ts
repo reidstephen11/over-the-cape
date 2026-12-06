@@ -990,13 +990,24 @@ export function buildUnimogWheel(tuning: VehicleTuning): THREE.BufferGeometry {
       b.geometry(new THREE.CylinderGeometry(0.015, 0.018, 0.025, 6), steel);
       b.pop();
     }
-    // The hub reduction's cover in the middle.
-    b.slot = M.Metal;
+    // The hub reduction's cover in the middle, narrow end out, painted as the rim in a darker
+    // shade, with a ring of eight bolts on its face, as on side.jpg. Until v2.57 it was plain
+    // black, its narrow end facing inward on the side -1 face, and read as an empty hole.
+    b.slot = M.Paint;
     b.push()
       .translate(side * (w * 0.5 + 0.03), 0, 0)
-      .rotate(0, 0, -Math.PI / 2);
-    b.geometry(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 12), black);
+      .rotate(0, 0, -side * (Math.PI / 2));
+    b.geometry(new THREE.CylinderGeometry(0.06, 0.08, 0.06, 12), paint.clone().multiplyScalar(0.7));
     b.pop();
+    for (let i = 0; i < 8; i++) {
+      const a = ((i + 0.5) * Math.PI) / 4;
+      b.slot = M.Metal;
+      b.push()
+        .translate(side * (w * 0.5 + 0.062), Math.cos(a) * 0.038, Math.sin(a) * 0.038)
+        .rotate(0, 0, -side * (Math.PI / 2));
+      b.geometry(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 6), steel);
+      b.pop();
+    }
   }
   return cleanGeometry(b.build());
 }
