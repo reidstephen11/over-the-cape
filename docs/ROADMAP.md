@@ -46,12 +46,12 @@ Seen in renders made for the trailer and Unimog fixes, in parts that update did 
 
 Seen in renders made for the roof spares, in parts that update did not touch (each to be checked close up first; some may be the camera's angle):
 
-- The LC79's door spare: the bottom of its tyre looks to touch the tray deck from behind.
-- The MQ's rear spare looks to touch its right tail lamp from behind.
-- On the MQ's and the 60's racks the lower rail runs past the corner posts at the ends, like a stub.
-- Stacked recovery boards show a gap between the two layers at their ends.
-- In the cockpit views, a deep dark panel hangs under the headlining across the top of the screen (MQ, Troop Carrier, and deepest on the Range Rover); the 60's cockpit view shows no headlining at all.
-- In the Range Rover's load bay a trim board seems to stand off the side wall at an angle.
+- ~~The LC79's door spare: the bottom of its tyre looks to touch the tray deck from behind.~~ Fixed in v2.56 (3 cm higher; it was 3.6 cm off the deck).
+- ~~The MQ's rear spare looks to touch its right tail lamp from behind.~~ Checked in v2.56: the tyre's edge is 5 cm inside the lamp's. No change.
+- ~~On the MQ's and the 60's racks the lower rail runs past the corner posts at the ends, like a stub.~~ Fixed in v2.56.
+- ~~Stacked recovery boards show a gap between the two layers at their ends.~~ Fixed in v2.56 (the MaxTrax-style boards nest).
+- ~~In the cockpit views, a deep dark panel hangs under the headlining across the top of the screen (MQ, Troop Carrier, and deepest on the Range Rover); the 60's cockpit view shows no headlining at all.~~ Fixed in v2.56 (the sun visors fold up against the headlining); the 60's headlining is above that camera's view.
+- ~~In the Range Rover's load bay a trim board seems to stand off the side wall at an angle.~~ Fixed in v2.56 (one board, in line with the door trims).
 - 4WD Simulator still needs v2.49's vehicle files (`rangieGear.ts`, `mqGear.ts`, `hj60Gear.ts`, `troopyBody.ts`, `lc79Body.ts`, `spares.ts`) carried across: attaching that repository was refused in the v2.49 session.
 
 # The Telegraph Track (Episode 2)

@@ -981,5 +981,6 @@ export function buildXtracabPlank(index: number): THREE.BufferGeometry {
     z: BED.front + 0.05 + boardKinds.maxtrax.length / 2,
     zone: Z.Rear,
     below: index * 2,
+    covered: index === 0,
   });
 }

@@ -98,13 +98,16 @@ export function addRangieInterior(b: VehicleBuilder, redlineRpm: number): void {
     b.rod({ x: x - side * 0.014, y: 0.6, z: -0.42 }, { x: x - side * 0.05, y: 0.6, z: -0.42 }, 0.007, metal);
     b.rod({ x: x - side * 0.05, y: 0.6, z: -0.42 }, { x: x - side * 0.05, y: 0.53, z: -0.38 }, 0.006, metal);
     b.block(x - side * 0.016, 0.66, 0.44, 0.012, 0.025, 0.08, C.chrome, M.Metal, Z.Trim, 0.005);
-    b.block(x, 0.585, 1.1, 0.02, 0.23, 1.0, C.trim, M.Fabric, Z.Trim, 0.01);
-    // Trim along the load space behind the bench, over the wheel box. It starts above the
-    // wheelhouse's top (0.465 m); from 0.37 its corner showed tan in the top of the rear opening.
-    b.block(side * 0.81, 0.6, 1.85, 0.02, 0.26, 0.7, C.trim, M.Fabric, Z.Trim, 0.01);
+    // One quarter trim from the rear door to the tailgate, over the wheel box, in line with the
+    // door trims. It starts above the wheelhouse's top (0.465 m); from 0.37 its corner showed tan
+    // in the top of the rear opening. Until v2.56 it was two boards 1.5 cm apart in depth that
+    // overlapped by 10 cm, so the rear one stood off the front one at the join.
+    b.block(x, 0.6, 1.4, 0.02, 0.26, 1.6, C.trim, M.Fabric, Z.Trim, 0.01);
   }
-  // Sun visors, the mirror and the headlining under the roof.
-  for (const x of [-0.4, 0.4]) b.block(x, 1.17, -0.2, 0.36, 0.012, 0.13, C.vinyl, M.Fabric, Z.Trim, 0.005);
+  // Sun visors, the mirror and the headlining under the roof. The visors lie folded up against
+  // the headlining from its front edge back (v2.56): at 1.17 and z -0.2 they hung over the top of
+  // the screen in the driver's view as a deep panel.
+  for (const x of [-0.4, 0.4]) b.block(x, 1.18, -0.135, 0.36, 0.012, 0.13, C.vinyl, M.Fabric, Z.Trim, 0.005);
   b.block(0, 1.14, -0.22, 0.2, 0.05, 0.015, mat, M.Rubber, Z.Trim, 0.012);
   b.block(0, 1.14, -0.2115, 0.18, 0.035, 0.002, C.chrome, M.Mirror, Z.Trim);
   b.block(0, 1.19, 1.0, 1.54, 0.008, 2.4, lining, M.Fabric, Z.Trim);
