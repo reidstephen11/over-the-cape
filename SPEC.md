@@ -24,7 +24,7 @@ Its feel is inspired by Over The Hill: simple but good-looking graphics, and a t
 
 ## 2. Episodes
 
-Episodes 2–4 below were built and then removed in v0.73, when the owner chose to make the CREB Track the whole game. Their rows stay as the record of what was built; `rescue` and `lastLeg` in §2a went with them. Episodes 5–7 remain planned.
+Episodes 2–4 below were built and then removed in v0.73, when the owner chose to make the CREB Track the whole game. Their rows stay as the record of what was built; `rescue` and `lastLeg` in §2a went with them. Episodes 5 and 6 are built as the game's Episodes 2 and 3; Episode 7 is planned as its Episode 4 (`docs/PLAN-tip.md`).
 
 | # | Episode | Route | Core mission (planned) |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Episodes 2–4 below were built and then removed in v0.73, when the owner chose 
 | 4 | The Frenchmans Track | Telegraph Road → Wenlock River → wet heath → Pascoe River → Portland Road fuel camp | Deliver two drums of diesel on a trailer before evening (built in v0.50) |
 | 5 | Telegraph Track South | Bramwell Junction, Palm Creek, the Ducie, Gunshot Creek | Get past Gunshot, by the drop or the bypass (built from v1.96 as the game's Episode 2, `telegraph`) |
 | 6 | Telegraph Track North | Fruit Bat, Eliot and Twin Falls, Cypress Creek's log bridge, Nolans Brook | Cross Nolans without drowning the engine (built from v2.17 as the game's Episode 3, `telegraphNorth`; the falls are still to come) |
-| 7 | The Tip | The Jardine ferry, the Ussher Point track and a WWII aircraft wreck, the northernmost point | Stand at the Tip |
+| 7 | The Tip | The Jardine ferry landing, the DC-3 wreck, a beach like Muttee Head and its creek mouth, the Lockerbie rainforest, the Tip car park | Get along the beach before the tide, then reach the Tip before dark (planned as the game's Episode 4, `tip`, in `docs/PLAN-tip.md`) |
 
 ## 2a. The story and the goals
 
