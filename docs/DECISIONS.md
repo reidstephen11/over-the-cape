@@ -3451,3 +3451,18 @@ The owner played the headset game (v1.98) on a Quest 3 in the Wolvic browser and
 **Wolvic.** The owner's test was in Wolvic. The README now says to use the headset's own browser; how much of the choppiness was Wolvic's is not known until the same run in Meta Quest Browser.
 
 **Tested.** `tests/frameRateLine.test.ts` (the line's words, and that the headset preset is lighter than Low in each cost and not in the Settings list). In the emulator: the seat, the forest and the dash card were rendered and looked at; no shadows, thinner trees, nothing missing from the ground or the cab, the line reads on the card over a note and over the drive panel. **Not tested on a headset:** the frame rate itself, whether the Quest's browser accepts the smaller picture and the 72 Hz request (both are standard WebXR and are skipped where not offered), and how soft 0.8 looks.
+
+## v2.54: the live mirrors removed
+
+The owner asked for the live cockpit mirrors to go ("they suck"). They were added in v1.70: each door mirror, and the inside mirror in the Hilux, 60 Series, MQ, GQ and Range Rover, drew the scene behind again into a small picture, one mirror at a time, 10 to 24 times a second by quality setting. v2.53 had already turned them off in the headset because each picture is one more drawing of the scene, which shows as a regular hitch. An earlier removal was prepared in v1.73 (pull request 185) and never merged; it was too far behind to reuse, so this is done again on the current code, and that pull request is closed.
+
+**What changed.**
+
+- `src/render/workingMirrors.ts` and `src/render/mirrorSurfaces.ts` are deleted, with the renderer's mirror pass and its headset eye. Every mirror is the plain grey glass it already showed outside the driver's seat (`mirrorGlass` in `src/render/mirrors.ts`, the `Mirror` material slot). No vehicle's shape changed.
+- The **Cockpit mirrors** setting is gone from the title screen's settings and the pause menu's, and from the save. A save that still holds the setting loads as before; the field is ignored (`tests/save.test.ts`).
+- The test hook's `mirrors()` and `setMirrors()` are gone, with `tests/mirrors.test.ts`, `e2e/mirrors.spec.ts` and `scripts/check-mirrors.mjs`. The head-motion browser test no longer waits for a mirror picture.
+- The studio page no longer fills the mirrors for its cockpit still, so the cockpit renders show plain glass.
+
+**Kept.** Cockpit head motion (v1.72) and every mirror's housing, arm and place on each vehicle.
+
+**Tested.** Type check, lint and build. The unit and browser suites are run in the background after the merge.

@@ -36,7 +36,6 @@ type Group =
   | 'touchDrive'
   | 'touchSide'
   | 'quality'
-  | 'mirrors'
   | 'headMotion'
   | 'volume'
   | 'units'
@@ -238,7 +237,6 @@ export class WelcomeScreen {
             ),
           )
           .join('')}</div></section>
-        <section class="title-setting"><h3>Cockpit mirrors</h3><div class="welcome-options seg">${setting('mirrors', 'on', 'On', this.settings.mirrors)}${setting('mirrors', 'off', 'Off', !this.settings.mirrors)}</div></section>
         <section class="title-setting"><h3>Cockpit head motion</h3><div class="welcome-options seg">${setting('headMotion', 'on', 'On', this.settings.headMotion)}${setting('headMotion', 'off', 'Off', !this.settings.headMotion)}</div></section>
         <section class="title-setting"><label for="title-volume">Master volume <output for="title-volume">${Math.round(this.settings.masterVolume * 100)}%</output></label><input id="title-volume" type="range" min="0" max="1" step="0.1" value="${this.settings.masterVolume}" data-group="volume" /></section>
         <section class="title-setting"><h3>Controller type</h3><div class="welcome-options seg">${controllerTypes.map((c) => setting('controller', c, controllers[c].label, this.settings.controller === c)).join('')}</div></section>
@@ -258,7 +256,6 @@ export class WelcomeScreen {
           'touchDrive',
           'touchSide',
           'quality',
-          'mirrors',
           'headMotion',
           'volume',
           'controller',
@@ -447,8 +444,6 @@ export class WelcomeScreen {
         return v === this.settings.touchStickSide;
       case 'quality':
         return v === shownQuality(this.settings.quality, isTouchDevice());
-      case 'mirrors':
-        return v === (this.settings.mirrors ? 'on' : 'off');
       case 'headMotion':
         return v === (this.settings.headMotion ? 'on' : 'off');
       case 'units':
@@ -500,7 +495,6 @@ export class WelcomeScreen {
     }
     if (
       group === 'quality' ||
-      group === 'mirrors' ||
       group === 'headMotion' ||
       group === 'units' ||
       group === 'controller' ||
@@ -511,7 +505,6 @@ export class WelcomeScreen {
       group === 'gearbox'
     ) {
       if (group === 'quality') this.settings.quality = value as Settings['quality'];
-      else if (group === 'mirrors') this.settings.mirrors = value === 'on';
       else if (group === 'headMotion') this.settings.headMotion = value === 'on';
       else if (group === 'controller') this.settings.controller = value as ControllerType;
       else if (group === 'touchDrive') this.settings.touchDrive = value as TouchDriveScheme;

@@ -38,7 +38,7 @@ await page.addInitScript((quality) => {
     'overthecape.save.v1',
     JSON.stringify({
       version: 1,
-      settings: { quality, mirrors: false, headMotion: false },
+      settings: { quality, headMotion: false },
       unlocked: ['perentie', 'hilux', 'unimog', 'troopy', 'patrol', 'lc79', 'sooty80'],
     }),
   );

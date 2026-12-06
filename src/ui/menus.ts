@@ -347,7 +347,6 @@ export class PauseMenu {
         <div class="setting-row controller-setting phone-driving-setting">Joystick side<div class="seg">${touchStickSides.map((c) => `<button data-focus data-touch-side="${c}" class="${s.touchStickSide === c ? 'on' : ''}" aria-pressed="${s.touchStickSide === c}">${touchStickSideLabels[c]}</button>`).join('')}</div></div>`
         : '';
       card.innerHTML = `<h2>Settings</h2>${BODY}
-        <div class="setting-row">Cockpit mirrors<div class="seg">${[true, false].map((on) => `<button data-focus data-mirrors="${on}" class="${s.mirrors === on ? 'on' : ''}">${on ? 'On' : 'Off'}</button>`).join('')}</div></div>
         <div class="setting-row">Cockpit head motion<div class="seg">${[true, false].map((on) => `<button data-focus data-head-motion="${on}" class="${s.headMotion === on ? 'on' : ''}" aria-pressed="${s.headMotion === on}">${on ? 'On' : 'Off'}</button>`).join('')}</div></div>
         <div class="setting-row">Graphics<div class="seg">${offeredQualities(isTouchDevice()).map(q).join('')}</div></div>
         ${phone}
@@ -448,10 +447,6 @@ export class PauseMenu {
     } else if (t.dataset.quality) {
       this.settings.quality = t.dataset.quality as Settings['quality'];
       this.actions.changeSettings({ quality: this.settings.quality });
-      this.show('settings', true);
-    } else if (t.dataset.mirrors) {
-      this.settings.mirrors = t.dataset.mirrors === 'true';
-      this.actions.changeSettings({ mirrors: this.settings.mirrors });
       this.show('settings', true);
     } else if (t.dataset.headMotion) {
       this.settings.headMotion = t.dataset.headMotion === 'true';
