@@ -222,3 +222,39 @@ Checked on 24 November 2026 against the same Hema page. The Queensland Parks pag
 - **Source:** [Hema Maps: Exploring Old Telegraph Track North](https://hemamaps.com/blogs/location-guides/old-telegraph-track-north) (dated 29 April 2024).
 - **Game choices:** which creeks the falls are on, and where. Hema names no creek for any of them, so the game names none: Fruit Bat Falls are on a creek of the game's own east of the track, and Eliot and Twin Falls are two drops on Canal Creek upstream of the crossing. Every height, width and distance (a 2.2 m drop at Fruit Bat; 1.1 m and 1.15 m at Eliot and Twin); the length of the two side tracks (210 m and about 165 m, for side roads Hema gives no length for); the day-use area and the camping area as a sign, a log seat and a fire ring. Indian Head Falls are named in the note and not built.
 - **Fiction:** the side trip's journal entries, the traveller who hands over a tyre plug, the Patrol coming south, the drowned HiLux in Nolans Brook and what its driver says, and the dead tree on the long drive. None is a claim about a real event.
+
+## Episode 4: The Tip (planned, December 2026)
+
+Checked on 6 December 2026 by the session that wrote the design (`docs/PLAN-tip.md`). Queensland Parks, queensland.com and tropicalnorthqueensland.org.au refused the requests (HTTP 403); ww2places.qld.gov.au, monumentaustralia.org.au and ozatwar.com could not be reached. Where a claim below rests on a search excerpt rather than the page, it says so. Nothing is in the game yet: stage 1 takes its notes from here.
+
+### The Jardine crossing (briefing)
+
+- **Claim:** In mid-September 1981 there was no vehicle ferry. A party drove through the river, about 100 m wide and a metre deep over sand, with a jump-up onto log ramps near the northern end ([Unsealed 4X4: Cape York 1981, part one](https://unsealed4x4.com.au/cape-york-1981-part-one/); [part two](https://unsealed4x4.com.au/cape-york-1981-part-two/); a first-hand account written decades later). In the 1983 wet season a car ferry existed but "had been packed away for the monsoon" ([ABC News, 22 April 2024](https://www.abc.net.au/news/2024-04-22/injinoo-residents-elect-david-byrne-nparc-councillor/103729422)). In June 2025 the mayor and the state MP called the ferry about 40 years old ([ABC News, 27 June 2025](https://www.abc.net.au/news/2025-06-27/jardine-ferry-breakdowns-strand-tourists-in-cape-york/105464932)). The ferry is run by the Northern Peninsula Area Regional Council ([NPARC: Jardine Ferry](https://www.nparc.qld.gov.au/Our-services/Jardine-Ferry)). The old ford on the Telegraph Track is upstream of the ferry and closed (Hema, as in Episode 3 above).
+- **Game choice:** no source says whether a ferry ran in late November 1986, at the start of the wet. The diary has the travellers cross on it.
+- **Left out:** the fatal crocodile attack at the ferry crossing on 29 December 1993 ([Queensland Government: crocodile attacks](https://www.qld.gov.au/environment/plants-animals/animals/living-with/crocodiles/crocodile-sightings/crocodile-attacks)).
+
+### The DC-3 wreck (side trip, stage 1)
+
+- **Claim:** An ANA Douglas, VH-CXD, flying a courier run from Archerfield to New Guinea, crashed and caught fire while coming in to land at Higgins Field in the early morning of 5 May 1945, killing the six aboard: the ANA pilot, three RAAF crew and two passengers ([Queensland Government: ANA/ADAT Douglas C-49 VH-CXD transport wreckage](https://www.anzacsquare.qld.gov.au/historic-places/queensland-wwii-history-map/anaadat-douglas-c-49vh-cxd-transport-wreckage); [Pacific Wrecks: C-49H 44-83228](https://pacificwrecks.com/aircraft/c-49/44-83228.html)). The tail section, wings and engines are laid out in a fenced area near the junction of the main road and the Bamaga airport road, with a memorial plaque (same sources). It is publicly accessible ([AWM Places of Pride](https://placesofpride.awm.gov.au/memorials/253826)).
+- **Conflict:** airhistory.net (search excerpt) says four died. The note says six, as the Queensland Government does.
+- **Left out of stage 1:** the Beaufort A9-190 beside the runway (10 October 1945, no one hurt), for a later stage if wanted.
+
+### Muttee Head (the beach)
+
+- **Claim:** Muttee Head is about 5 km north of the Jardine's mouth, reached by a signposted track west from the Bamaga Road, with a wartime radar tower, gun pits, jetty ruins and a pipeline. The track on to Muttee Head South is soft, sandy and narrow ([Hema Maps: WWII trek](https://www.hemamaps.com/cape-york/tracks/wwii-trek)). South of Ussher Point the beach can only be driven at the bottom of the tide, across creek mouths ([Hema Maps: Ussher Point](https://www.hemamaps.com/cape-york/tracks/ussher-point)).
+- **Claim (tides):** at Red Island Point (Bamaga) mean higher high water is 2.7 m and mean lower low water 0.5 m above the lowest astronomical tide, and the highest astronomical tide 3.23 m. The Torres Strait's tides are mostly one high and one low a day ([Maritime Safety Queensland: 2026 tidal planes (PDF)](https://www.msq.qld.gov.au/_/media/tmronline/msqinternet/msqfiles/home/tides/tidal-planes/2026-semidiurnal-tidal-planes.pdf)).
+- **Game choice:** the beach and its creek mouth are modelled on these places, not put where either is. The rise over the afternoon is the game's.
+
+### The Lockerbie Scrub (the rainforest track)
+
+- **Claim:** The Lockerbie Scrub is a block of closed forest and woodland at the northern tip, mainly semi-deciduous vine forest, ringed by open savanna ([Wikipedia: Lockerbie Scrub](https://en.wikipedia.org/wiki/Lockerbie_Scrub)). From Bamaga the road to the Tip is red dirt; where it turns north to the Tip it narrows, the rainforest closes in, and there are a few small creek crossings ([Hema Maps: The Tip, west](https://hemamaps.com/cape-york/tracks/the-tip-west)). Lockerbie homestead was established by Frank Jardine in 1867 ([ExplorOz: Lockerbie Station ruins](https://www.exploroz.com/places/122402/qld+lockerbie-station-ruins)).
+- **Left out:** the Croc Tent, which opened at Lockerbie in 1991; the cassowary, which sources disagree on.
+
+### The walk to the Tip (closing note)
+
+- **Claim:** From the gravel car park at the end of the road the Tip is a walk over a rocky headland. Sources give 600 m (RACQ) to about 1.6 km (search excerpts). At low tide the walk can be made, or the return taken, along Frangipani Beach ([Explore Cape York: north of the Jardine River](https://explorecapeyork.com.au/explore/north-of-jardine-river/)).
+- **Game choice:** the diary's walk and what the grandparent saw are made up. No source dates the walk to 1986.
+
+### Ussher Point (named in a note)
+
+- **Claim:** The Ussher Point track leaves the Bamaga Road on the right about 12 to 14 km north of the ferry and runs east to the east coast: 55 km by the Parks alert (search excerpt), about 68 km by Hema's 82 km from the ferry. Hema calls it tight and overgrown ([Hema Maps: Ussher Point](https://www.hemamaps.com/cape-york/tracks/ussher-point)).
