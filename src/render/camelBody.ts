@@ -1034,6 +1034,8 @@ function markings(b: VehicleBuilder) {
 }
 /** Height of the rack's top rail at z: it falls 0.15 m from front to rear. */
 const rackTop = (z: number) => DECK + 0.33 - ((z - RACK_F) / (RACK_R - RACK_F)) * 0.15;
+/** The bottom edge of the sand ladders along the rack's sides, where they stand on its ledges. */
+const LADDER_LOW = DECK + 0.08;
 function roofRack(b: VehicleBuilder) {
   const length = RACK_R - RACK_F;
   for (const side of [-1, 1]) {
@@ -1043,6 +1045,17 @@ function roofRack(b: VehicleBuilder) {
     for (let i = 0; i <= 5; i++) {
       const z = RACK_F + (length * i) / 5;
       b.rod(v(x, DECK, z), v(x, rackTop(z), z), 0.011, black, M.Metal, Z.Roof);
+    }
+    // The sand ladders' two ledges (v2.57; until then the ladders hung beside the posts 6 cm
+    // over the lower rail, held only by their clamps): from the second and fifth posts, under
+    // the ladders' bottom edge, a flat bar out past both ladders with a lip turned up outside,
+    // and a pad between the post and the inner ladder. Built with the rack, so they stay when
+    // the ladders are off.
+    for (const i of [1, 4]) {
+      const z = RACK_F + (length * i) / 5;
+      b.block(side * (RACK_X + 0.052), LADDER_LOW - 0.006, z, 0.104, 0.012, 0.035, black, M.Metal, Z.Roof);
+      b.block(side * (RACK_X + 0.1), LADDER_LOW + 0.0065, z, 0.008, 0.037, 0.035, black, M.Metal, Z.Roof);
+      b.block(side * (RACK_X + 0.019), LADDER_LOW + 0.12, z, 0.016, 0.07, 0.03, black, M.Metal, Z.Roof);
     }
     // Four feet a side clamp the gutter, clear of the cage's hoops; a leg from each to the rail.
     // They stand between the window bars below, not over them.
@@ -1329,8 +1342,8 @@ export function buildCamelPlank(index: number): THREE.BufferGeometry {
   b.push().translate(0, 0, BODY_SHIFT);
   const z0 = RACK_F + 0.08,
     z1 = RACK_R - 0.03,
-    low = DECK + 0.08,
-    high = DECK + 0.32,
+    low = LADDER_LOW,
+    high = LADDER_LOW + 0.24,
     step = (RACK_R - RACK_F) / 5;
   const outline: Vtx[] = [
     [z0, low, 0.025],

@@ -776,16 +776,19 @@ function tray(b: VehicleBuilder, tuning: VehicleTuning, wheel: THREE.BufferGeome
   b.block(lx, DECK + 0.12, lz, 1.08, 0.24, 1.26, C.tarp, M.Fabric, Z.Rear, 0.05);
   // Each rope runs from a hook on the deck up the load's side, over its top and down the other
   // side to a hook inside the drop side. Until v2.12 its top ran just inside the tarp, one end
-  // stopped on the load's side and the other went out through the drop side.
+  // stopped on the load's side and the other went out through the drop side. Since v2.57 it is
+  // pulled tight: it lies along the tarp (its centre 7 mm off the faces and chamfers, so it
+  // touches them), from the hook to the lower block's top edge, up the upper block's side and
+  // chamfer and over its top. Until then it stood 2 to 3 cm off the load's shoulders.
   for (const z of [lz - 0.35, lz + 0.35]) {
     const rope = [
       v(-0.235, DECK + 0.015, z),
-      v(-0.225, DECK + 0.25, z),
-      v(-0.2, DECK + 0.37, z),
-      v(-0.14, DECK + 0.427, z),
-      v(0.8, DECK + 0.427, z),
-      v(0.86, DECK + 0.37, z),
-      v(0.878, DECK + 0.25, z),
+      v(-0.217, DECK + 0.2025, z),
+      v(-0.197, DECK + 0.332, z),
+      v(-0.102, DECK + 0.427, z),
+      v(0.762, DECK + 0.427, z),
+      v(0.857, DECK + 0.332, z),
+      v(0.877, DECK + 0.2025, z),
       v(0.878, DECK + 0.015, z),
     ];
     for (let i = 0; i < rope.length - 1; i++) b.rod(rope[i], rope[i + 1], 0.006, C.rope, M.Fabric, Z.Rear);

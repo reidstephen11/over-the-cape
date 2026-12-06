@@ -7,7 +7,7 @@ The v2.39 reviewer, looking at renders made for the wheels, found these in parts
 - ~~**The Range Rover's boot spare strap** (`src/render/rangieGear.ts`) ends at the tyre's edges with nothing holding it: take it down to an eye on the floor and over the top to the side wall. The tyre's edge also meets the folded rear seat.~~ Fixed in v2.49.
 - ~~**The box trailer's jockey wheel** (`src/render/trailerView.ts`) meets its post at the top of the tyre: give it a fork down to the hub.~~ Fixed in v2.48.
 - ~~**The trailers' safety chains** stand out stiffly in mid-air from under the coupling: let them hang to the drawbar.~~ Fixed in v2.48.
-- **The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.
+- ~~**The Hilux's rack plank** passes over the top of the tub spare, its clamps showing below the plank.~~ Checked in v2.57: since v2.41 the boards ride on the roof rack and only straps cross the spare. No change.
 
 # ~~Browser tests failing since before v2.40~~ (fixed in v2.50)
 
@@ -30,7 +30,7 @@ Seen in renders made for the stowed boards, in parts that update did not touch:
 - ~~The Troop Carrier's roof spare straps are square loops wider than the tyre.~~ Fixed in v2.49.
 - ~~The LC79's spare clamp bar has no post at either end.~~ Fixed in v2.49.
 - ~~The Perentie's rack has a lengthwise bar on the left only.~~ Checked in v2.49: it has one on each side (x ±0.54); from the rear quarter the right one is hidden beside the right pair of sand channels. No change.
-- From the v2.51 review (renders made before v2.49's roof-spare fixes): on the Troop Carrier and the LC79 the right-hand recovery boards overlapped the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.
+- ~~From the v2.51 review (renders made before v2.49's roof-spare fixes): on the Troop Carrier and the LC79 the right-hand recovery boards overlapped the roof spare and its strap; the Camel's side ladders show a gap above the rack's lower rail, held only by the clamps; you can see the ground through the spoke gaps of the LC79's, 60 Series', MQ's and Unimog's wheels; the Perentie's rack posts meet its rolled side curtain; the 40 ute's tie-down cords stand off the bag.~~ Done in v2.57: the Camel's ladders stand on ledges; the brake drum behind every wheel, whose colour read as the ground through the gaps, is a cool grey; the 40 ute's ropes lie on the load. Checked, no change: the Troop Carrier's and LC79's boards are clear of the spare and strap (since v2.49), and the Perentie's posts stand 1.9 cm clear of the curtain.
 
 # Vehicle faults found in the v2.48 review
 

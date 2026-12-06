@@ -220,8 +220,10 @@ export function withBrake(wheel: THREE.BufferGeometry): THREE.BufferGeometry {
   const front = Math.min(fit.discBack, fit.beadOut) - 0.004;
   const inner = fit.beadIn * 0.55;
   const drum = fit.bead * 0.72;
-  // Matte cast iron (the metal slot's shine turned it black in shade), ribbed as cast.
-  const iron = new THREE.Color('#6B655D');
+  // Matte cast iron (the metal slot's shine turned it black in shade), ribbed as cast. A cool
+  // grey since v2.57: the sandy grey-brown it was matched the ground, so through a wheel's
+  // spoke gaps or vent holes the drum looked like the ground seen through the wheel.
+  const iron = new THREE.Color('#585C60');
   b.slot = M.Fabric;
   b.push()
     .translate((front + inner) / 2, 0, 0)
@@ -230,6 +232,10 @@ export function withBrake(wheel: THREE.BufferGeometry): THREE.BufferGeometry {
   b.pop();
   for (const t of [0.3, 0.65])
     b.ring(inner + (front - inner) * t, 0, 0, drum, 0.005, iron.clone().multiplyScalar(0.8), M.Fabric, 'x');
+  // The drum's face is stepped: a darker ring where its centre (the hat) meets the braking part,
+  // so it shows as a cast part behind the openings, not a flat patch. It stands 2 mm proud of
+  // the face, which is 4 mm behind the disc.
+  b.ring(front - 0.002, 0, 0, drum * 0.62, 0.004, iron.clone().multiplyScalar(0.6), M.Fabric, 'x');
   // The backing plate, and the axle's hub boss standing out of its middle.
   const plate = new THREE.Color('#2F312E');
   b.slot = M.Fabric;
