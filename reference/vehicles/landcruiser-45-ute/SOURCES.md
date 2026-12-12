@@ -19,7 +19,7 @@ Game id: `ute40`. Body: `src/render/ute40Body.ts` (the cab back, roof, tray, bul
 
 **Measured in the model.** The cab is the 40's cab moved 0.325 m forward with the front axle (`UTE_CAB_SHIFT`), so its heights and its front overhang are the 40's. The cab back (`CAB_BACK`) is 0.12 m behind the door shut, with 80 mm rounded corners and a 1.0 × 0.35 m rear window. The tray deck is 0.90 m off the ground (`DECK` 0.40), with 0.26 m drop sides and tailgate, a tube headboard to 2.16 m, a gap of 0.1 m between the cab back and the headboard. The bull bar's pan face is 0.325 m ahead of the grille as on the 40 (`winchMount`).
 
-**What is estimated.** The cab-back position and the rear window, the tray's size and deck height, the headboard, the jack and the beacon positions, the snorkel's run, the bull bar's hoops and the spotlight spacing are all read off the owner's two pictures by eye, not measured. The rust on the bonnet is a flat colour with four darker and lighter patches; the game has no textures. The number plate is made up.
+**What is estimated.** The cab-back position and the rear window, the tray's size and deck height, the headboard, the jack and the beacon positions, the snorkel's run, the bull bar's hoops and the spotlight spacing are all read off the owner's two pictures by eye, not measured. The wear pattern, folds in the canvas, tray hardware and HJ-047 number plate are artistic estimates. The finish uses a repeating 128 × 128 grain pattern generated in code for this ute. The paint shader places the exposed steel, dust and chips in local panel coordinates. No photograph is used as a texture.
 
 ## Gaps
 

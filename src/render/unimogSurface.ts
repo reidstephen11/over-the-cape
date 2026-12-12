@@ -11,6 +11,7 @@ export function surface(
   slot: typeof b.slot,
   zone: number,
   thickness = 0,
+  shade?: (u: number, v: number, inside: boolean) => number,
 ): void {
   for (const layer of thickness ? [0, 1] : [0]) {
     const p: number[] = [],
@@ -32,6 +33,17 @@ export function surface(
       }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    // Bake local shading into the existing colour attribute, including
+    // in low graphics where the canvas receives no dynamic shadows.
+    if (shade) {
+      const colors: number[] = [];
+      for (let j = 0; j <= nv; j++)
+        for (let i = 0; i <= nu; i++) {
+          const scale = shade(i / nu, j / nv, !!layer);
+          colors.push(color.r * scale, color.g * scale, color.b * scale);
+        }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    }
     g.setIndex(idx);
     g.computeVertexNormals();
     b.slot = slot;

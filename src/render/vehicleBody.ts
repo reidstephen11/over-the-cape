@@ -322,14 +322,17 @@ export function front(b: VehicleBuilder, livery: Livery): void {
   );
   extrudeZ(b, face, NOSE, NOSE + 0.14, body, M.Paint, Z.Front, 0.02);
   // The engine bay's sides above the guards, widening from the grille back to the cowl.
+  // Tuck the ute's white steel under the rolled nose of its contrasting bonnet. A square
+  // corner here leaves a white bar sticking through the rust from guard to guard.
+  const bayTop: Vtx[] = livery.bonnet
+    ? [
+        [NOSE + 0.02, 0.752],
+        [-1.54, 0.8],
+      ]
+    : [[NOSE + 0.02, 0.8]];
   tapered(
     b,
-    [
-      [NOSE + 0.02, GUARD_TOP - 0.03],
-      [NOSE + 0.02, 0.8],
-      [COWL_Z, 0.8],
-      [COWL_Z, GUARD_TOP - 0.03],
-    ],
+    [[NOSE + 0.02, GUARD_TOP - 0.03], ...bayTop, [COWL_Z, 0.8], [COWL_Z, GUARD_TOP - 0.03]],
     bayHalf,
     body,
     Z.Front,
