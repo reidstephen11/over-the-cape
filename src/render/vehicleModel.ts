@@ -63,7 +63,9 @@ export class VehicleModel {
   ) {
     const look = vehicleLooks[tuning.id];
     this.root.name = look.name;
-    this.bodyMaterial = patchFog(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...look.paint }));
+    const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...look.paint });
+    look.finish?.(paint);
+    this.bodyMaterial = patchFog(paint, look.finish ? look.name : '');
     const glass = patchFog(
       new THREE.MeshPhysicalMaterial({
         vertexColors: true,

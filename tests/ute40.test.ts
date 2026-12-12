@@ -6,6 +6,7 @@ import { vehicleTuning as shortie } from '../src/data/vehicle';
 import { vehicleOrder, vehicles } from '../src/data/vehicles';
 import { VehicleModel } from '../src/render/vehicleModel';
 import { TRAY_BACK, TRAY_FRONT, DECK } from '../src/render/ute40Body';
+import { createCondition } from '../src/sim/vehicle/condition';
 import { loadSave, writeSave } from '../src/sim/save/save';
 import { MemoryStore, saveData } from './helpers/saves';
 import { makeScene } from './helpers/scenes';
@@ -87,6 +88,43 @@ describe('40 Series ute', () => {
       for (const attribute of Object.values(model.body.geometry.attributes))
         expect(Array.from(attribute.array).every(Number.isFinite)).toBe(true);
     } finally {
+      model.dispose();
+    }
+  });
+
+  it('pulls the canvas down under both ropes and still takes mud on the bonnet and tyres', () => {
+    const model = new VehicleModel(t);
+    const material = new MeshBasicMaterial({ side: DoubleSide });
+    try {
+      const shell = new Mesh(model.body.geometry, material);
+      // A ray through the taut top of each rope should exit it just above the cloth.
+      for (const z of [TRAY_FRONT + 0.37, TRAY_FRONT + 1.07]) {
+        for (const x of [0.05, 0.35, 0.65]) {
+          const ray = new Raycaster(new Vector3(x, 1, z), new Vector3(0, -1, 0), 0, 0.21);
+          const hits = ray.intersectObject(shell);
+          expect(hits[0].point.y).toBeCloseTo(DECK + 0.433, 2);
+          const cloth = hits.find((hit) => hit.point.y < DECK + 0.4205);
+          expect(cloth?.point.y).toBeCloseTo(DECK + 0.42, 3);
+          expect(hits[1].point.y - cloth!.point.y).toBeLessThan(0.003);
+        }
+      }
+      const hood = new Raycaster(new Vector3(0.13, 1, -1.4), new Vector3(0, -1, 0)).intersectObject(shell)[0];
+      const colours = shell.geometry.getAttribute('color'),
+        wheel = model.wheels[0].mesh.geometry.getAttribute('color');
+      const vertex = hood.face!.a,
+        paint = colours.getX(vertex),
+        tyre = wheel.getX(0);
+      const mud = createCondition();
+      mud.mudShare = 1;
+      mud.dirt.front = mud.dirt.wheels = 1;
+      model.applyCondition(mud);
+      expect(colours.getX(vertex)).not.toBeCloseTo(paint, 4);
+      expect(wheel.getX(0)).not.toBeCloseTo(tyre, 4);
+      model.applyCondition(createCondition());
+      expect(colours.getX(vertex)).toBe(paint);
+      expect(wheel.getX(0)).toBe(tyre);
+    } finally {
+      material.dispose();
       model.dispose();
     }
   });

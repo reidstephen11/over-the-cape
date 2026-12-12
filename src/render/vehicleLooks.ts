@@ -28,6 +28,7 @@ import { LC79_DRIVING_LAMPS, buildLc79Body, buildLc79Plank, buildLc79Wheel } fro
 import { buildVehicleBody as buildSooty80Body, buildRackPlank as buildSooty80Plank } from './sooty80Body';
 import { buildVehicleWheel as buildSooty80Wheel } from './sooty80Wheel';
 import { buildHj60Body, buildHj60Plank, buildHj60Wheel } from './hj60Body';
+import { weatherUte } from './ute40Paint';
 import { UTE_NOSE, buildUte40Body, buildUte40Plank, buildUte40Wheel } from './ute40Body';
 import { NOSE as MQ_NOSE, buildMqBody, buildMqPlank, buildMqWheel } from './mqBody';
 import { buildRangieBody, buildRangiePlank, buildRangieWheel } from './rangieBody';
@@ -43,6 +44,7 @@ export interface VehicleLook {
   wheel(tuning: VehicleTuning): THREE.BufferGeometry;
   plank(index: number): THREE.BufferGeometry;
   paint: { roughness: number; metalness: number; clearcoat: number; clearcoatRoughness: number };
+  finish?(material: THREE.MeshPhysicalMaterial): void;
   springs: 'leaf' | 'coil';
   suspension?: SuspensionLayout;
   /** Lens centres: the headlamps, and any driving lamps that come on with high beam. */
@@ -114,8 +116,11 @@ export const vehicleLooks: Record<VehicleId, VehicleLook> = {
     wheel: buildUte40Wheel,
     plank: buildUte40Plank,
     // Old white enamel gone chalky: little gloss left.
-    paint: { roughness: 0.55, metalness: 0.06, clearcoat: 0.2, clearcoatRoughness: 0.5 },
+    paint: { roughness: 0.63, metalness: 0.05, clearcoat: 0.09, clearcoatRoughness: 0.55 },
+    finish: weatherUte,
     springs: 'leaf',
+    // The upper eyes hang off the inner wing (underside y .56) and the tray crossmember.
+    suspension: { ...DEFAULT_LAYOUT, leafShockTop: { front: 0.52, rear: 0.3, axleX: 0.52 } },
     lamps: {
       // The 40's headlamps, moved forward with the cab.
       head: fortySeriesHeadlamps.map((p) => ({ ...p, z: UTE_NOSE - 0.02 })),

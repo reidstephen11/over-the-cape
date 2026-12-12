@@ -3582,3 +3582,11 @@ The owner asked to start stage 1 of The Tip (`docs/PLAN-tip.md`) and to work in 
 **Differences from the plan:** the sea is on the east, not the west as at Muttee Head, because the horizon draws a sea only to the east; the beach is like the one south of Ussher Point, on the east coast, which the plan also names.
 
 **Tests:** `tests/tip.test.ts` (6): the route joins end to end (1.9 to 2.4 km), one camp past half-way, the beach beside a gently shelving sea, the bar at the creek mouth with deeper water either side, two ankle-deep fords, and the episode's place and load. `tests/episode.test.ts` and `tests/telegraphNorth.test.ts` now expect four episodes.
+
+## v2.60 Unimog and 40 Series farm ute visual refresh
+
+**Unimog UL1700L.** The front guards curve over the tyres; the wider grille and guarded lamps sit at the front of the cab. The wipers now park along the bottom of the windscreen. The cargo canvas has folds and a rolled, strapped rear flap across the upper edge of the opening instead of a flat rear panel.
+
+**40 Series farm ute.** Generated rust and grime replace the painted squares on the bonnet. The tarp dips beneath its ropes; the catches and ribs sit on the tray sides and tailgate. The snorkel seats into the front wing without moving its head. The spotlights face forward on the bull bar. The existing mud and wear effects still apply.
+
+**Scope and review.** Vehicle identities, physics data and controls are unchanged. Headless low-graphics driving and saved selection were checked on both original changes. The matched studio and driving comparisons were reviewed separately before combining the changes; physical-device performance has not been checked.

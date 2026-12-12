@@ -6,16 +6,7 @@ import { mirrorHead } from './mirrors';
 import { addUnimogInterior } from './unimogInterior';
 import { unimogColors } from './unimogPaint';
 import { cleanGeometry, continuousTube, ROUND_BEND } from './bodyRefinement';
-import {
-  cornerWrap,
-  extrudeX,
-  extrudeZ,
-  frontPane,
-  rounded,
-  sidePane,
-  sideShape,
-  type Vtx,
-} from './bodyShapes';
+import { extrudeX, extrudeZ, frontPane, rounded, sidePane, sideShape, type Vtx } from './bodyShapes';
 import { surface } from './unimogSurface';
 import {
   addCargoCanvas,
@@ -46,7 +37,7 @@ import { buildStowedPair } from './stowedBoards';
  * out from the photographs in reference/vehicles/unimog-ul1700l (stations in
  * unimogLayout.ts): a steel cab standing over the front wheels, its windscreen pillars
  * above the front axle and its lower front cheeks faired round the wheel arches and
- * running forward beside a short sloping bonnet to a black slotted grille, round
+ * running forward beside a short sloping bonnet to a divided radiator grille, rectangular
  * headlamps low in the bumper under guards, the air intake stack up the right screen
  * pillar, a steel roof with a round hatch, a dropside steel tray right behind the cab
  * under a canvas tilt, and the spare lying flat under the tray's front on the right. A
@@ -165,7 +156,11 @@ function frontEnd(b: VehicleBuilder, tuning: VehicleTuning): void {
         z = NOSE + (CAB.front - NOSE) * (1 - Math.cos((t * Math.PI) / 2));
       const a = Math.max(0, (Math.abs(x) - (S - r)) / r),
         c = Math.max(0, (NOSE + r - z) / r);
-      return v(x, bonnetTop(z) - r + r * Math.sqrt(Math.max(0, 1 - a * a - c * c)), z);
+      // Map the square corner onto the same quarter circle as the cheek below.
+      const dx = a * r * (1 - Math.sqrt(1 - (c * c) / 2));
+      const dz = c * r * (1 - Math.sqrt(1 - (a * a) / 2));
+      const crown = Math.sqrt(Math.max(0, (1 - a * a) * (1 - c * c)));
+      return v(x - Math.sign(x) * dx, bonnetTop(z + dz) - r + r * crown, z + dz);
     },
     v(0, 1, 0),
     paint,
@@ -188,12 +183,6 @@ function frontEnd(b: VehicleBuilder, tuning: VehicleTuning): void {
   lid(-0.56, NOSE + 0.1, 0.56, NOSE + 0.1);
   // The cheeks' front faces either side of the grille, the nose's corners wrapped round.
   const faceTop = bonnetTop(NOSE) - r;
-  const grille: Vtx[] = [
-    [-0.55, 0.45],
-    [0.55, 0.45],
-    [0.55, faceTop - 0.04, 0.02],
-    [-0.55, faceTop - 0.04, 0.02],
-  ];
   frontPane(
     b,
     [
@@ -207,68 +196,51 @@ function frontEnd(b: VehicleBuilder, tuning: VehicleTuning): void {
     paint,
     M.Paint,
     Z.Front,
-    grille,
   );
   for (const side of [-1, 1]) {
-    cornerWrap(
+    // Carry the bonnet slope around the cheeks, right down to the grille.
+    surface(
       b,
-      side,
-      side * (S - r),
-      NOSE + r,
-      r,
-      r,
-      (CHEEK.bottom + faceTop) / 2,
-      faceTop - CHEEK.bottom,
+      10,
+      1,
+      (u, t) => {
+        const angle = (u * Math.PI) / 2;
+        const z = NOSE + r * (1 - Math.cos(angle));
+        return v(
+          side * (S - r + r * Math.sin(angle)),
+          CHEEK.bottom + t * (bonnetTop(z) - r - CHEEK.bottom),
+          z,
+        );
+      },
+      v(side, 0, -1),
       paint,
       M.Paint,
       Z.Front,
     );
-    // Louvres in the cheek's side above the wheel arch (rear-34.jpg).
-    for (let i = 0; i < 5; i++) {
-      const z = -2.5 + i * 0.1,
-        x = side * (S + 0.006);
-      b.block(x, 0.78, z, 0.015, 0.1, 0.034, black, M.Rubber, Z.Front, 0.004);
-      b.block(x + side * 0.005, 0.78, z + 0.01, 0.012, 0.08, 0.008, paint, M.Paint, Z.Front, 0.002);
-    }
-    // Indicator and side lamp on the cheek's front face beside the grille.
-    const ix = side * 0.78;
-    b.block(ix, 0.74, NOSE - 0.02, 0.16, 0.07, 0.04, black, M.Rubber, Z.Front, 0.008);
-    b.block(ix + side * 0.035, 0.745, NOSE - 0.045, 0.06, 0.045, 0.01, amber, M.Amber, Z.Front, 0.004);
-    b.block(ix - side * 0.035, 0.745, NOSE - 0.045, 0.06, 0.045, 0.01, lens, M.Headlamp, Z.Front, 0.004);
+    // Recessed cheek vents with horizontal pressed louvres, and amber corners.
+    const x = side * (S + 0.005);
+    b.block(x, 0.824, -2.21, 0.014, 0.188, 0.26, rubber, M.Rubber, Z.Front, 0.006);
+    for (let i = 0; i < 6; i++)
+      b.block(x + side * 0.009, 0.754 + i * 0.028, -2.21, 0.017, 0.013, 0.224, bar, M.Metal, Z.Front);
+    const ix = side * 0.96;
+    b.block(ix, 0.735, NOSE - 0.018, 0.176, 0.104, 0.044, rubber, M.Rubber, Z.Front, 0.01);
+    b.block(ix + side * 0.023, 0.735, NOSE - 0.041, 0.116, 0.08, 0.024, amber, M.Amber, Z.Front, 0.008);
+    b.block(ix - side * 0.059, 0.735, NOSE - 0.041, 0.038, 0.08, 0.024, lens, M.Headlamp, Z.Front);
   }
-  // Black slotted grille in its rubber frame, flush with the cheeks, with the star badge.
-  const gy = (0.45 + faceTop - 0.04) / 2,
-    gh = faceTop - 0.04 - 0.45;
-  b.block(0, gy, NOSE + 0.03, 1.2, gh + 0.1, 0.06, paint, M.Paint, Z.Front, 0.01);
-  b.block(0, gy, NOSE - 0.005, 1.12, gh + 0.02, 0.014, bar, M.Rubber, Z.Front, 0.01);
-  b.block(0, gy, NOSE - 0.014, 1.06, gh - 0.02, 0.01, black, M.Rubber, Z.Front, 0.006);
-  for (let i = 0; i < 9; i++)
-    b.block(
-      0,
-      gy - (gh - 0.06) / 2 + (i * (gh - 0.06)) / 8,
-      NOSE - 0.022,
-      1.0,
-      0.012,
-      0.012,
-      rubber,
-      M.Rubber,
-      Z.Front,
-      0.003,
-    );
-  b.ring(0, gy, NOSE - 0.03, 0.12, 0.007, steel, M.Metal, 'z', Z.Front);
-  const star = new THREE.Shape();
-  for (let i = 0; i < 6; i++) {
-    const a = Math.PI / 2 + (i * Math.PI) / 3,
-      rr = i % 2 ? 0.022 : 0.112;
-    if (i === 0) star.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    else star.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  star.closePath();
-  b.push().translate(0, gy, 0);
-  extrudeZ(b, star, NOSE - 0.034, NOSE - 0.026, steel, M.Metal, Z.Front, 0.001);
-  b.pop();
+  // Broad, divided screen across the nose, like the Army truck at ADFA.
+  // The ribs stand in front of a dark radiator core. Keep the cable below it.
+  const frame = paint.clone().multiplyScalar(1.28);
+  const rib = new THREE.Color('#454943');
+  b.block(0, 0.611, NOSE - 0.009, 1.64, 0.409, 0.032, bar, M.Metal, Z.Front, 0.012);
+  b.block(0, 0.611, NOSE - 0.027, 1.58, 0.356, 0.01, black, M.Rubber, Z.Front);
+  for (let i = 0; i < 8; i++)
+    b.block(0, 0.46 + i * 0.043, NOSE - 0.039, 1.57, 0.013, 0.017, rib, M.Metal, Z.Front);
+  for (const x of [-0.79, -0.29, 0.29, 0.79])
+    b.block(x, 0.61, NOSE - 0.046, 0.041, 0.384, 0.046, frame, M.Paint, Z.Front, 0.005);
+  for (const y of [0.437, 0.786])
+    b.block(0, y, NOSE - 0.046, 1.62, 0.03, 0.048, frame, M.Paint, Z.Front, 0.005);
 
-  // Front bumper with its towing jaws, and the winch drum behind it with a roller fairlead.
+  // Bumper with towing jaws and a roller fairlead below the drum.
   const { z: bz, face, y: by } = BUMPER;
   b.block(0, by, bz, 2.2, 0.28, 0.16, paint, M.Paint, Z.Front, 0.012);
   b.block(0, by - 0.13, bz - 0.02, 2.1, 0.04, 0.14, black, M.Metal, Z.Front);
@@ -283,10 +255,25 @@ function frontEnd(b: VehicleBuilder, tuning: VehicleTuning): void {
       Z.Front,
     );
   }
-  const dz = bz + 0.09;
-  b.rod({ x: -0.32, y: 0.5, z: dz }, { x: 0.32, y: 0.5, z: dz }, 0.1, black, M.Metal, Z.Front);
-  b.block(0.42, 0.5, dz, 0.14, 0.2, 0.2, bar, M.Metal, Z.Front, 0.02);
-  for (let i = 0; i < 19; i++) b.ring(-0.27 + i * 0.03, 0.5, dz, 0.101, 0.006, steel, M.Metal, 'x', Z.Front);
+  // Seat the drum in a cradle bolted across the bumper. A corrugated
+  // sleeve replaces nineteen separate toruses for the cable windings.
+  const dz = bz + 0.01;
+  b.block(0, by + 0.145, dz, 0.78, 0.034, 0.214, bar, M.Metal, Z.Front, 0.008);
+  for (const side of [-1, 1])
+    b.block(side * 0.331, 0.523, dz, 0.107, 0.166, 0.208, bar, M.Metal, Z.Front, 0.014);
+  surface(
+    b,
+    72,
+    10,
+    (u, t) => {
+      const r = 0.069 + 0.005 * Math.cos(36 * Math.PI * u);
+      return v(0.57 * (u - 0.5), 0.536 + r * Math.cos(2 * Math.PI * t), dz + r * Math.sin(2 * Math.PI * t));
+    },
+    v(0, 1, 0),
+    steel.clone().multiplyScalar(0.65),
+    M.Metal,
+    Z.Front,
+  );
   const mount = tuning.winchMount;
   b.block(0, mount.y, mount.z + 0.025, 0.38, 0.16, 0.06, bar, M.Metal, Z.Front, 0.006);
   b.block(0, mount.y, mount.z - 0.008, 0.25, 0.065, 0.015, black, M.Rubber, Z.Front, 0.004);
@@ -304,55 +291,21 @@ function frontEnd(b: VehicleBuilder, tuning: VehicleTuning): void {
   armyPlate(b, 0.33, by, face - 0.005, -1, '41-108');
 
   for (const side of [-1, 1]) {
-    // Round headlamps set in recesses at the ends of the front bumper, behind wire guards.
-    const lx = side * 0.86,
-      ly = by,
-      lz = face - 0.02;
-    b.slot = M.Rubber;
-    b.tag = Z.Front;
-    b.push()
-      .translate(lx, ly, lz - 0.003)
-      .rotate(Math.PI / 2, 0, 0);
-    b.geometry(new THREE.CylinderGeometry(0.112, 0.112, 0.008, 28), black);
-    b.pop();
-    b.ring(lx, ly, lz - 0.008, 0.094, 0.01, steel, M.Metal, 'z', Z.Front);
-    b.slot = M.Headlamp;
-    b.push()
-      .translate(lx, ly, lz - 0.006)
-      .scale(1, 1, 0.3);
-    b.geometry(new THREE.SphereGeometry(0.088, 20, 8), lens);
-    b.pop();
-    for (const dx of [-0.06, -0.04, -0.02, 0, 0.02, 0.04, 0.06]) {
-      const h = Math.sqrt(0.08 ** 2 - dx ** 2);
-      b.rod(
-        { x: lx + dx, y: ly - h, z: lz - 0.034 },
-        { x: lx + dx, y: ly + h, z: lz - 0.034 },
-        0.0013,
-        glass,
-        M.Glass,
-        Z.Front,
-      );
-    }
-    const gz = lz - 0.058;
-    b.ring(lx, ly, gz, 0.119, 0.005, black, M.Metal, 'z', Z.Front);
-    for (const dx of [-0.055, 0, 0.055]) {
-      const h = Math.sqrt(0.119 ** 2 - dx ** 2);
-      b.rod(
-        { x: lx + dx, y: ly - h, z: gz },
-        { x: lx + dx, y: ly + h, z: gz },
-        0.0045,
-        black,
-        M.Metal,
-        Z.Front,
-      );
-    }
-    b.rod({ x: lx - 0.119, y: ly, z: gz }, { x: lx + 0.119, y: ly, z: gz }, 0.0045, black, M.Metal, Z.Front);
-    for (const a of [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4]) {
-      const x = lx + 0.119 * Math.cos(a),
-        y = ly + 0.119 * Math.sin(a);
-      b.rod({ x, y, z: gz }, { x, y, z: lz + 0.004 }, 0.005, black, M.Metal, Z.Front);
-      b.block(x, y, lz + 0.004, 0.024, 0.024, 0.016, black, M.Metal, Z.Front, 0.003);
-    }
+    // Bumper-mounted, rectangular lamp pods with a steel mesh guard.
+    // Keep the lenses centred on the light origins in vehicleLooks.
+    const x = side * 0.86,
+      z = face - 0.026;
+    b.block(x, by, face - 0.012, 0.314, 0.248, 0.042, rubber, M.Rubber, Z.Front, 0.019);
+    b.block(x, by, z - 0.01, 0.256, 0.183, 0.022, steel, M.Metal, Z.Front, 0.01);
+    b.block(x, by, z - 0.023, 0.217, 0.149, 0.025, lens, M.Headlamp, Z.Front, 0.011);
+    for (const dx of [-0.14, 0.14])
+      b.block(x + dx, by, z - 0.025, 0.021, 0.219, 0.068, bar, M.Metal, Z.Front);
+    for (const dy of [-0.105, 0.105])
+      b.block(x, by + dy, z - 0.025, 0.275, 0.017, 0.068, bar, M.Metal, Z.Front);
+    for (let i = -3; i <= 3; i++)
+      b.block(x + i * 0.035, by, z - 0.052, 0.007, 0.21, 0.008, black, M.Metal, Z.Front);
+    for (const dy of [-0.042, 0, 0.042])
+      b.block(x, by + dy, z - 0.052, 0.284, 0.007, 0.008, black, M.Metal, Z.Front);
   }
 }
 
@@ -399,6 +352,30 @@ function cabSide(b: VehicleBuilder, side: number): void {
   ];
   const x0 = side > 0 ? S - 0.04 : -S;
   extrudeX(b, sideShape(outline), x0, x0 + 0.04, paint, M.Paint, Z.Sides, 0.012, [[-AXLE_Z, ARCH.centreY]]);
+  // Rolled wing over each tyre. Its return overlaps the cheek along the
+  // cut-out, then flares outboard and past the door like the 435 guards.
+  const wing = (u: number, radius: number): Vtx => {
+    const angle = -0.94 + u * 1.81;
+    return [-AXLE_Z + radius * Math.sin(angle), -0.12 + radius * Math.cos(angle)];
+  };
+  const arc = Array.from({ length: 21 }, (_, i) => i / 20);
+  const lip = (a: number, c: number, color: THREE.Color, width: number) => {
+    const outline = [...arc.map((u) => wing(u, a)), ...arc.map((u) => wing(1 - u, c))];
+    const innerX = side * (S - 0.32),
+      outerX = side * (S + width);
+    extrudeX(
+      b,
+      sideShape(outline),
+      Math.min(innerX, outerX),
+      Math.max(innerX, outerX),
+      color,
+      M.Metal,
+      Z.Front,
+      0,
+    );
+  };
+  lip(0.774, 0.815, bar, 0.074);
+  lip(0.815, 0.839, paint, 0.079);
   const inner = side * (S - 0.37);
   b.block(side * (S - 0.2), ARCH.top + 0.01, -AXLE_Z, 0.34, 0.04, 2 * ARCH.halfLen, black, M.Metal, Z.Trim);
   b.block(
@@ -424,8 +401,8 @@ function cab(b: VehicleBuilder): void {
   const outline: Vtx[] = [
     [-S, floor],
     [S, floor],
-    [S, roof - 0.08, 0.025],
-    [-S, roof - 0.08, 0.025],
+    [S, roof - 0.012, 0.025],
+    [-S, roof - 0.012, 0.025],
   ];
   const window: Vtx[] = [
     [-0.35, 1.3, 0.02],
@@ -452,37 +429,28 @@ function cab(b: VehicleBuilder): void {
     window,
   );
   frontPane(b, window, back + 0.003, 1, glass, M.Glass, Z.Glass);
-  // One-piece windscreen on pillars leaning back `lean` over its height, with its wipers
-  // hanging from the top; the pillars' sides and the doors' front posts lean with it.
+  // Pitched glass with a continuous rubber surround. Seat the header and
+  // door frames into the roof skin, including the corners over the pillars.
   const leanA = Math.atan2(lean, roof - waist);
-  const h = roof - waist - 0.06;
+  const h = Math.hypot(roof - waist, lean) - 0.014;
+  b.block(0, waist - 0.052, front + 0.01, 2 * S, 0.128, 0.066, paint, M.Paint, Z.Front, 0.01);
   b.push().translate(0, waist, front).rotate(leanA, 0, 0);
-  b.block(0, 0.03, 0, 2 * S, 0.06, 0.07, paint, M.Paint, Z.Front, 0.01);
-  b.block(0, h, 0, 2 * S, 0.08, 0.08, paint, M.Paint, Z.Front, 0.01);
-  for (const x of [-S + 0.04, S - 0.04]) b.block(x, h / 2, 0, 0.08, h, 0.07, paint, M.Paint, Z.Front, 0.01);
-  b.block(0, h / 2 + 0.01, 0, 2 * S - 0.14, h - 0.1, 0.012, glass, M.Glass, Z.Glass);
-  for (const x of [0.5, -0.4]) {
-    b.rod(
-      { x, y: h - 0.06, z: -0.03 },
-      { x: x - 0.12, y: h - 0.45, z: -0.03 },
-      0.007,
-      black,
-      M.Rubber,
-      Z.Front,
-    );
-    b.rod(
-      { x, y: h - 0.06, z: -0.036 },
-      { x: x - 0.1, y: h - 0.41, z: -0.036 },
-      0.004,
-      black,
-      M.Rubber,
-      Z.Front,
-    );
+  for (const y of [0.027, h - 0.027]) b.block(0, y, 0, 2 * S, 0.055, 0.072, paint, M.Paint, Z.Front, 0.009);
+  for (const x of [-S + 0.04, S - 0.04]) b.block(x, h / 2, 0, 0.08, h, 0.069, paint, M.Paint, Z.Front, 0.009);
+  for (const y of [0.06, h - 0.06])
+    b.block(0, y, -0.009, 2 * S - 0.135, 0.025, 0.045, rubber, M.Rubber, Z.Front, 0.005);
+  for (const x of [-S + 0.086, S - 0.086])
+    b.block(x, h / 2, -0.009, 0.024, h - 0.1, 0.045, rubber, M.Rubber, Z.Front, 0.005);
+  b.block(0, h / 2, 0, 2 * S - 0.18, h - 0.13, 0.012, glass, M.Glass, Z.Glass);
+  // Parked along the bottom seal on pivots fixed to the scuttle.
+  for (const x of [-0.26, 0.7]) {
+    b.block(x, 0.034, -0.045, 0.052, 0.04, 0.044, black, M.Metal, Z.Front, 0.006);
+    b.rod(v(x, 0.034, -0.062), v(x - 0.31, 0.094, -0.035), 0.009, black, M.Metal, Z.Front);
+    b.block(x - 0.31, 0.094, -0.025, 0.62, 0.014, 0.029, black, M.Rubber, Z.Front);
   }
   for (const side of [-1, 1]) {
-    b.block(side * (S - 0.025), h / 2, 0.05, 0.05, h, 0.1, paint, M.Paint, Z.Sides, 0.008);
-    b.block(side * (S + 0.004), h / 2, 0.105, 0.006, h - 0.04, 0.008, black, M.Rubber, Z.Sides);
-    b.block(side * (S - 0.025), h / 2, 0.145, 0.05, h, 0.07, paint, M.Paint, Z.Sides, 0.008);
+    b.block(side * (S - 0.013), h / 2, 0.069, 0.071, h, 0.144, paint, M.Paint, Z.Sides, 0.009);
+    b.block(side * (S - 0.009), h / 2, 0.148, 0.067, h, 0.04, rubber, M.Rubber, Z.Sides, 0.006);
   }
   b.pop();
   // Steel cab roof with a raised circular access hatch and hinge/latch fittings.
@@ -545,10 +513,10 @@ function cab(b: VehicleBuilder): void {
     const d1 = back - 0.12;
     b.block(
       x + side * 0.004,
-      (floor + 0.06 + waist) / 2,
+      (floor + 0.165 + waist) / 2,
       front + 0.105,
       0.006,
-      waist - floor - 0.06,
+      waist - floor - 0.165,
       0.008,
       black,
       M.Rubber,
@@ -565,12 +533,12 @@ function cab(b: VehicleBuilder): void {
       M.Rubber,
       Z.Sides,
     );
-    b.block(x + side * 0.02, waist - 0.1, d1 - 0.14, 0.02, 0.04, 0.14, rubber, M.Rubber, Z.Sides, 0.006);
-    const y1 = roof - 0.04;
+    b.block(x + side * 0.013, waist - 0.1, d1 - 0.14, 0.034, 0.04, 0.14, rubber, M.Rubber, Z.Sides, 0.006);
+    const y1 = roof - 0.01;
     const frame = (ya: number, yb: number, za: number, zb: number) =>
       b.block(x, (ya + yb) / 2, (za + zb) / 2, 0.05, yb - ya, zb - za, paint, M.Paint, Z.Sides, 0.008);
     frame(waist, waist + 0.05, front, back);
-    frame(y1 - 0.05, y1, pillar(y1 - 0.025) + 0.05, back);
+    frame(y1 - 0.05, y1, pillar(y1 - 0.025) - 0.01, back);
     frame(waist, y1, d1 - 0.04, back);
     const gz = (y: number) => pillar(y) + 0.17;
     sidePane(
@@ -587,6 +555,8 @@ function cab(b: VehicleBuilder): void {
       M.Glass,
       Z.Glass,
     );
+    for (const y of [floor + 0.3, waist + 0.3])
+      b.rod(v(x, y, back - 0.06), v(x + side * 0.05, y, back - 0.06), 0.014, steel, M.Metal, Z.Sides);
     // Grab handle up the rear pillar and a two-rung step below the door, behind the wheel.
     // The rungs are 0.28 m deep, about 10 cm clear of the front tyre's back at hub height and
     // 7.5 cm of the flat spare under the tray on the right (v2.55; at 0.42 m they were 2 to 3 cm).
@@ -614,9 +584,16 @@ function cab(b: VehicleBuilder): void {
     // Mirrors on a tubular frame from the screen pillar: two arms out to an upright tube,
     // a tall main mirror clamped to it and a small wide-angle one below.
     const mx = x + side * 0.26,
-      mz = front - 0.02;
+      mz = front + 0.295;
     for (const y of [1.4, 1.68])
-      b.rod({ x, y: y - 0.04, z: pillar(y) + 0.05 }, { x: mx, y, z: mz }, 0.014, black, M.Metal, Z.Sides);
+      b.rod(
+        { x, y: y - 0.04, z: pillar(y - 0.04) + 0.12 },
+        { x: mx, y, z: mz },
+        0.014,
+        black,
+        M.Metal,
+        Z.Sides,
+      );
     b.rod({ x: mx, y: 1.24, z: mz }, { x: mx, y: 1.72, z: mz }, 0.014, black, M.Metal, Z.Sides);
     for (const y of [1.3, 1.5, 1.66])
       b.block(mx + side * 0.04, y, mz, 0.07, 0.03, 0.03, black, M.Metal, Z.Trim);
@@ -644,15 +621,22 @@ function intakeStack(b: VehicleBuilder, tuning: VehicleTuning): void {
   const { x, y, z } = tuning.intake;
   const { front, waist, roof, lean, side: S } = CAB;
   const pillar = (yy: number) => front + (lean * (yy - waist)) / (roof - waist);
-  const cowl = bonnetTop(z - 0.1);
+  const baseZ = front - 0.18,
+    cowl = bonnetTop(baseZ);
   continuousTube(
     b,
     // The tube runs up into the cap (it stopped 3 cm under it until v2.27, and the cap floated).
-    [v(x - 0.2, cowl - 0.05, z - 0.1), v(x - 0.2, cowl + 0.12, z - 0.1), v(x, 1.32, z), v(x, y + 0.27, z)],
+    [
+      v(x - 0.24, cowl - 0.04, baseZ),
+      v(x - 0.24, cowl + 0.12, baseZ),
+      v(x, 1.2, baseZ),
+      v(x, 1.34, z),
+      v(x, y + 0.27, z),
+    ],
     0.06,
-    paint,
+    rubber,
     Z.Sides,
-    M.Paint,
+    M.Rubber,
     ROUND_BEND,
   );
   b.slot = M.Paint;
@@ -724,6 +708,8 @@ function tray(b: VehicleBuilder): void {
   const { front, back, side: S, floor, top } = TRAY;
   const mid = (front + back) / 2,
     len = back - front;
+  const rib = paint.clone().multiplyScalar(1.27);
+  const recess = paint.clone().multiplyScalar(0.54);
   // Floor on its bearers, the dropsides with pressed ribs, the headboard and the tailgate.
   b.block(0, floor, mid, 2 * S, 0.06, len, paint.clone().multiplyScalar(0.85), M.Paint, Z.Trim);
   for (const x of [-0.45, 0.45]) b.block(x, floor - 0.09, mid, 0.12, 0.12, len, black, M.Metal, Z.Trim);
@@ -733,8 +719,10 @@ function tray(b: VehicleBuilder): void {
   const h = top - floor;
   for (const side of [-1, 1]) {
     b.block(side * (S - 0.02), (floor + top) / 2, mid, 0.04, h, len, paint, M.Paint, Z.Sides, 0.008);
-    for (const y of [floor + 0.14, floor + 0.32])
-      b.block(side * (S + 0.002), y, mid, 0.012, 0.035, len - 0.1, paint, M.Paint, Z.Sides, 0.004);
+    for (const y of [floor + 0.14, floor + 0.23, floor + 0.32]) {
+      b.block(side * (S + 0.002), y - 0.017, mid, 0.01, 0.026, len - 0.1, recess, M.Paint, Z.Sides);
+      b.block(side * (S + 0.006), y, mid, 0.016, 0.027, len - 0.1, rib, M.Paint, Z.Sides);
+    }
     // The upright stiffeners stop just under the canvas's hem, which hangs over the dropside's
     // top outside them (v2.55; they stood 6 mm into its skirt).
     const stiffTop = top - 0.044;
@@ -766,9 +754,32 @@ function tray(b: VehicleBuilder): void {
   }
   b.block(0, (floor + top) / 2, front, 2 * S, h, 0.04, paint, M.Paint, Z.Sides, 0.008);
   b.block(0, (floor + top) / 2, back - 0.02, 2 * S, h, 0.04, paint, M.Paint, Z.Rear, 0.008);
-  for (const y of [floor + 0.14, floor + 0.32])
-    b.block(0, y, back + 0.002, 2 * S - 0.1, 0.035, 0.012, paint, M.Paint, Z.Rear, 0.004);
-  for (const x of [-0.9, 0.9]) b.block(x, top - 0.04, back + 0.01, 0.08, 0.05, 0.03, steel, M.Metal, Z.Rear);
+  for (const y of [floor + 0.14, floor + 0.23, floor + 0.32]) {
+    b.block(0, y - 0.017, back + 0.002, 2 * S - 0.1, 0.026, 0.01, recess, M.Paint, Z.Rear);
+    b.block(0, y, back + 0.006, 2 * S - 0.1, 0.027, 0.016, rib, M.Paint, Z.Rear);
+  }
+  // Tailgate top rail, retaining straps and the two outboard catches.
+  b.block(0, top - 0.021, back + 0.009, 2 * S, 0.042, 0.039, bar, M.Metal, Z.Rear, 0.006);
+  for (const side of [-1, 1]) {
+    // Reflectors on the rear-facing hinge straps.
+    b.block(side * 0.72, floor + 0.237, back + 0.041, 0.14, 0.094, 0.025, bar, M.Metal, Z.Rear, 0.006);
+    b.block(side * 0.72, floor + 0.237, back + 0.057, 0.115, 0.069, 0.012, red, M.Red, Z.Rear);
+    for (const x of [0.72, 1.074])
+      b.block(
+        side * x,
+        (floor + top) / 2,
+        back + 0.015,
+        0.058,
+        h - 0.045,
+        0.034,
+        paint,
+        M.Paint,
+        Z.Rear,
+        0.004,
+      );
+    b.block(side * 1.074, top - 0.105, back + 0.037, 0.091, 0.124, 0.022, bar, M.Metal, Z.Rear);
+    b.block(side * 1.074, top - 0.105, back + 0.052, 0.04, 0.105, 0.016, steel, M.Metal, Z.Rear);
+  }
 
   for (const x of [-0.72, 0.72]) {
     b.block(x, floor + 0.05, back + 0.009, 0.15, 0.09, 0.025, paint, M.Paint, Z.Rear, 0.004);
