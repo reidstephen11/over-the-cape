@@ -32,7 +32,7 @@ import {
   type DamageEvent,
 } from './vehicle/damage';
 import { emptyInput } from './input/vehicleInput';
-import { headingOf, rotate, v3 } from './vehicle/math';
+import { headingOf, rotate, v3, type Quat, type Vec3 } from './vehicle/math';
 import { addTrunkColliders, Surprises, type DynamicObject, type SurpriseEvent } from './surprises';
 import { poseOf, snapshotPose } from './bodyPose';
 import type { SurprisePlan } from './world/surprisePlan';
@@ -878,7 +878,14 @@ export class Simulation {
         this.toolEvent(id, { type: 'winchDetached' });
         this.events.emit('rescued', { id: pulled.def.id });
       }
-      tools.jack.step(v, input.jack, dt, this.R, (x, z) => this.world.terrain.heightAt(x, z));
+      tools.jack.step(
+        v,
+        input.jack,
+        dt,
+        this.R,
+        (x, z) => this.world.terrain.heightAt(x, z),
+        (pos, rot) => this.bodyBlocked(v, pos, rot),
+      );
     }
     if (this.surprises)
       for (const e of this.surprises.update(this.vehicles.values().next().value, dt))
@@ -1469,6 +1476,36 @@ export class Simulation {
       groups(Groups.VEHICLE, Groups.TERRAIN | Groups.STATIC),
     );
     return hit ? hit.timeOfImpact : max;
+  }
+
+  /**
+   * Whether car `v`'s body, set at `pos` turned by `rot`, would sit in the ground, a wall,
+   * a rock or another solid thing (its own body aside): where the jack must not put it.
+   */
+  bodyBlocked(v: Vehicle, pos: Vec3, rot: Quat): boolean {
+    const R = this.R;
+    const filter = groups(Groups.VEHICLE, Groups.TERRAIN | Groups.STATIC | Groups.WALL | Groups.DYNAMIC);
+    const c = v3();
+    for (const b of v.tuning.bodyBoxes) {
+      rotate(rot, b.cx, b.cy, b.cz, c);
+      // A little smaller than the body, so resting on the ground is not counted.
+      const shape = new R.Cuboid(
+        Math.max(0.01, b.hx - 0.05),
+        Math.max(0.01, b.hy - 0.05),
+        Math.max(0.01, b.hz - 0.05),
+      );
+      const hit = this.physics.world.intersectionWithShape(
+        { x: pos.x + c.x, y: pos.y + c.y, z: pos.z + c.z },
+        rot,
+        shape,
+        undefined,
+        filter,
+        undefined,
+        v.body,
+      );
+      if (hit) return true;
+    }
+    return false;
   }
 
   serialize(): SimState {

@@ -3590,3 +3590,13 @@ The owner asked to start stage 1 of The Tip (`docs/PLAN-tip.md`) and to work in 
 **40 Series farm ute.** Generated rust and grime replace the painted squares on the bonnet. The tarp dips beneath its ropes; the catches and ribs sit on the tray sides and tailgate. The snorkel seats into the front wing without moving its head. The spotlights face forward on the bull bar. The existing mud and wear effects still apply.
 
 **Scope and review.** Vehicle identities, physics data and controls are unchanged. Headless low-graphics driving and saved selection were checked on both original changes. The matched studio and driving comparisons were reviewed separately before combining the changes; physical-device performance has not been checked.
+
+## v2.61 Righting the car clear of banks and walls
+
+**The fault.** Holding UPRIGHT set the car down 1 m towards where its roof pointed, at the ground height under that one point. In a rut or a narrow gully the roof usually points at the bank, so the car was set down with its body in the bank and could not move (seen in 4WD Simulator, which shares this code).
+
+**The change.** The jack now tries a list of spots in order: the usual 1 m roll, then on the spot, further out, the other side, and forward and back along the line the car pointed. At each it raises the car until no wheel and no part of the underside is below the ground under it, and it takes the first spot where the ground under the four wheels rises and falls by 0.5 m or less and the body touches no ground, wall, rock or loose object (a physics overlap test on the body's boxes, 5 cm smaller than the body so that resting on the ground does not count). If no spot fits, it takes the levellest and lifts the car up to 3 m until the body is clear.
+
+**Limits.** Out in the open the car lands where it did before. The car is still set down level and dropped onto the slope; on a spot near the 0.5 m limit it lands with a bump. A thin solid object fully inside the body would not be found by the overlap test; nothing in the game is built that way.
+
+**Tests:** `tests/tools.test.ts`: a car on its side with a solid bank 1.6 m away on the roof's side is set down with its body clear of the bank, on its wheels. The test fails on v2.60's jack.

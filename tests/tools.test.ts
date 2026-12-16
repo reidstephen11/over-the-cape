@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SurfaceId } from '../src/data/surfaces';
 import { boardKinds, floodTuning, plankTuning } from '../src/data/tools';
 import { lateAfternoon } from '../src/data/environment';
-import { loadRapier } from '../src/sim/physics';
+import { Groups, groups, loadRapier } from '../src/sim/physics';
 import { Simulation } from '../src/sim/sim';
 import { emptyInput, type VehicleInput } from '../src/sim/input/vehicleInput';
 import { updateFlood } from '../src/sim/vehicle/flooding';
@@ -337,6 +337,39 @@ describe('jack, campsite return and light damage (M4)', () => {
     runSim(sim, 3, {});
     expect(v.tiltDeg()).toBeLessThan(15);
     expect(v.wheels.filter((w) => w.contact).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('rights a car on its side against a wall without setting it down inside the wall (v2.61)', async () => {
+    const R = await loadRapier();
+    const world = testWorld();
+    const sim = new Simulation(R, world, lateAfternoon);
+    const camp = world.pois.find((p) => p.id === 'river-flat-camp')!;
+    const v = sim.addVehicle('p', sim.poseAt(camp.x, camp.z, 0));
+    const p = v.body.translation();
+    // A bank on the roof's side, where the jack used to roll the car onto its wheels.
+    const face = p.x - 1.6;
+    sim.physics.world.createCollider(
+      R.ColliderDesc.cuboid(1.5, 3, 5)
+        .setTranslation(face - 1.5, world.terrain.heightAt(face, p.z) + 1, p.z)
+        .setCollisionGroups(groups(Groups.STATIC, 0xffff)),
+    );
+    // On its side, roof towards the bank (-x).
+    const roll = (110 * Math.PI) / 180;
+    v.body.setTranslation({ x: p.x, y: p.y + 0.6, z: p.z }, true);
+    v.body.setRotation({ x: 0, y: 0, z: Math.sin(roll / 2), w: Math.cos(roll / 2) }, true);
+    runSim(sim, 3, {});
+    expect(v.tiltDeg()).toBeGreaterThan(60);
+    expect(sim.toolsOf('p').jack.state).toBe('available');
+    runSim(sim, 1.6, { jack: true });
+    expect(sim.toolsOf('p').jack.state).toBe('righting');
+    // Where it is set down, before the physics can shove it anywhere: clear of the bank.
+    for (let i = 0; i < 200 && sim.toolsOf('p').jack.state === 'righting'; i++) runSim(sim, DT, {});
+    expect(sim.toolsOf('p').jack.state).toBe('idle');
+    expect(sim.bodyBlocked(v, v.body.translation(), v.body.rotation())).toBe(false);
+    runSim(sim, 3, {});
+    expect(v.tiltDeg()).toBeLessThan(15);
+    expect(v.wheels.filter((w) => w.contact).length).toBeGreaterThanOrEqual(3);
+    expect(v.body.translation().x).toBeGreaterThan(face);
   });
 
   it('returns to the campsite with flooding cleared and planks back on the rack', async () => {
